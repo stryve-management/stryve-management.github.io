@@ -202,10 +202,12 @@ dialog::backdrop{background:rgba(10,13,17,.62);backdrop-filter:blur(3px)}
 .pay{flex-wrap:wrap;align-items:flex-start;row-gap:10px}
 .pay .grow{flex:1 1 100%}
 .pay .acts{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}
+.cropWrap{display:grid;place-items:center;margin:8px 0 14px}
+#cropCv{border-radius:10px;touch-action:none;cursor:grab;background:#e8eaee;max-width:100%}
 /* gym profile and logo */
-.brand-img{height:36px;max-width:150px;width:auto;object-fit:contain;background:#fff;border-radius:8px;padding:3px;flex:none}
+.brand-img{height:36px;max-width:150px;width:auto;object-fit:contain;flex:none}
 .logoBox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.logoPrev{width:120px;height:120px;border:1px dashed var(--mute);border-radius:var(--r);display:grid;place-items:center;color:var(--mute);font:400 13px var(--body);background:#fff;overflow:hidden;flex:none;text-align:center;padding:8px}
+.logoPrev{width:120px;height:120px;border:1px dashed var(--mute);border-radius:var(--r);display:grid;place-items:center;color:var(--mute);font:400 13px var(--body);background:var(--bg);overflow:hidden;flex:none;text-align:center;padding:8px}
 .logoPrev img{max-width:100%;max-height:100%;object-fit:contain}
 .logoBox:focus-within label.btn{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:700px){.brand-img{height:30px;max-width:110px}}
@@ -477,6 +479,21 @@ dialog{max-height:90vh;overflow:auto}
 </main>
 </div>
 
+<dialog id="waDlg" aria-labelledby="waTitle">
+  <h2 id="waTitle" style="font-size:20px;margin-bottom:10px">Send invoice</h2>
+  <p id="waTxt" role="status" aria-live="polite">Preparing the invoice…</p>
+  <div class="acts"><a class="btn wa" id="waGo" target="_blank" rel="noopener" hidden>Open WhatsApp</a><button class="btn ghost" type="button" id="waClose">Close</button></div>
+</dialog>
+
+<dialog id="cropDlg" aria-labelledby="cropTitle">
+  <h2 id="cropTitle" style="font-size:20px">Crop photo</h2>
+  <p class="help">Drag the picture to move it. Use the slider to zoom.</p>
+  <div class="cropWrap"><canvas id="cropCv"></canvas></div>
+  <div class="fld"><label for="cropZoom">Zoom</label><input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1"></div>
+  <div class="subnav" id="cropShape" hidden><button class="tab" type="button" data-ar="1" aria-pressed="true">Square</button><button class="tab" type="button" data-ar="2" aria-pressed="false">Wide</button></div>
+  <div class="acts"><button class="btn" type="button" id="cropOk">Use this</button><button class="btn ghost" type="button" id="cropCancel">Cancel</button></div>
+</dialog>
+
 <dialog id="renewDlg">
   <form method="dialog" id="renewForm">
     <h3 style="font-size:26px;margin-bottom:6px">Renew membership</h3>
@@ -707,17 +724,67 @@ function openDetails(id){
   detId=id;fillDetails(m);
   try{$('#detDlg').showModal()}catch(e){$('#detDlg').setAttribute('open','')}
 }
-function resizeImage(file,cb){
+var crop={};
+function cropImage(file,o,cb){
   if(!file||file.type.indexOf('image/')!==0){cb(null);return}
   var fr=new FileReader();
-  fr.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=240;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,240,240);cb(c.toDataURL('image/jpeg',0.82))};im.onerror=function(){cb(null)};im.src=fr.result};
+  fr.onload=function(){var im=new Image();im.onload=function(){openCrop(im,o,cb)};im.onerror=function(){cb(null)};im.src=fr.result};
   fr.onerror=function(){cb(null)};fr.readAsDataURL(file);
 }
+function cropDims(){var c=crop,cv=$('#cropCv');c.H=Math.round(c.W/c.ar);cv.width=c.W;cv.height=c.H;cv.style.width=c.W+'px';cv.style.height=c.H+'px'}
+function cropScale(){return Math.max(crop.W/crop.im.width,crop.H/crop.im.height)*crop.z}
+function cropDraw(){
+  var c=crop,s=cropScale(),x=$('#cropCv').getContext('2d');
+  c.ox=Math.min(0,Math.max(c.W-c.im.width*s,c.ox));c.oy=Math.min(0,Math.max(c.H-c.im.height*s,c.oy));
+  x.clearRect(0,0,c.W,c.H);x.fillStyle='#e8eaee';x.fillRect(0,0,c.W,c.H);x.drawImage(c.im,c.ox,c.oy,c.im.width*s,c.im.height*s);
+  if(c.o.circle){x.fillStyle='rgba(0,0,0,.5)';x.beginPath();x.rect(0,0,c.W,c.H);x.arc(c.W/2,c.H/2,c.W/2-2,0,Math.PI*2,true);x.fill('evenodd');x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(c.W/2,c.H/2,c.W/2-2,0,Math.PI*2);x.stroke()}
+  else{x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=2;x.strokeRect(1,1,c.W-2,c.H-2)}
+}
+function cropCenter(){var s=cropScale();crop.ox=(crop.W-crop.im.width*s)/2;crop.oy=(crop.H-crop.im.height*s)/2}
+function cropClose(d,cancelled){
+  var c=crop,cb=c.cb;if(!cb)return;c.cb=null;
+  try{$('#cropDlg').close()}catch(e){$('#cropDlg').removeAttribute('open')}
+  cb(d,cancelled);
+}
+function openCrop(im,o,cb){
+  crop={im:im,o:o,cb:cb,z:1,ar:1,W:Math.max(200,Math.min(300,window.innerWidth-100)),drag:null};
+  cropDims();cropCenter();$('#cropZoom').value=1;
+  $('#cropTitle').textContent=o.title;$('#cropShape').hidden=!o.shapes;
+  Array.prototype.forEach.call($('#cropShape').children,function(b){b.setAttribute('aria-pressed',b.dataset.ar==='1'?'true':'false')});
+  try{$('#cropDlg').showModal()}catch(e){$('#cropDlg').setAttribute('open','')}
+  cropDraw();
+}
+(function(){
+  var cv=$('#cropCv');
+  cv.addEventListener('pointerdown',function(e){crop.drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+  cv.addEventListener('pointermove',function(e){var d=crop.drag;if(!d)return;crop.ox+=e.clientX-d.x;crop.oy+=e.clientY-d.y;d.x=e.clientX;d.y=e.clientY;cropDraw()});
+  function up(){crop.drag=null;cv.style.cursor='grab'}
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  function zoom(z){var c=crop,s0=cropScale(),cx=(c.W/2-c.ox)/s0,cy=(c.H/2-c.oy)/s0;c.z=Math.min(4,Math.max(1,z));var s1=cropScale();c.ox=c.W/2-cx*s1;c.oy=c.H/2-cy*s1;$('#cropZoom').value=c.z;cropDraw()}
+  $('#cropZoom').addEventListener('input',function(){zoom(parseFloat(this.value))});
+  cv.addEventListener('wheel',function(e){e.preventDefault();zoom(crop.z*(e.deltaY<0?1.08:0.93))},{passive:false});
+  $('#cropShape').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;crop.ar=parseFloat(b.dataset.ar);
+    Array.prototype.forEach.call(this.children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+    cropDims();crop.z=1;$('#cropZoom').value=1;cropCenter();cropDraw();
+  });
+  $('#cropCancel').addEventListener('click',function(){cropClose(null,true)});
+  $('#cropDlg').addEventListener('cancel',function(e){e.preventDefault();cropClose(null,true)});
+  $('#cropOk').addEventListener('click',function(){
+    var c=crop,s=cropScale(),ow=c.o.out,oh=Math.round(ow/c.ar),oc=document.createElement('canvas'),x,d=null;
+    function draw(w,h,bg){oc.width=w;oc.height=h;x=oc.getContext('2d');x.drawImage(c.im,-c.ox/s,-c.oy/s,c.W/s,c.H/s,0,0,w,h);if(bg){x.globalCompositeOperation='destination-over';x.fillStyle='#fff';x.fillRect(0,0,w,h)}}
+    if(c.o.fmt==='png'){for(var k=1;k>=0.4&&!d;k-=0.3){draw(Math.round(ow*k),Math.round(oh*k),false);var t=oc.toDataURL('image/png');if(t.length<240000)d=t}}
+    if(!d){draw(ow,oh,true);d=oc.toDataURL('image/jpeg',0.85)}
+    cropClose(d,false);
+  });
+})();
+function resizeImage(file,cb){cropImage(file,{title:'Crop photo',circle:true,out:240,fmt:'jpeg'},cb)}
+function fitLogo(file,cb){cropImage(file,{title:'Crop logo',shapes:true,out:256,fmt:'png'},function(d,c){cb(d&&d.length<250000?d:null,c)})}
 function renderPhotoPrev(){$('#photoPrev').innerHTML=photoDraft?'<img alt="" src="'+photoDraft+'">':'+';$('#photoClear').hidden=!photoDraft}
 $('#f-photo').addEventListener('change',function(){
   var f=this.files[0];this.value='';if(!f)return;
-  resizeImage(f,function(d){
-    if(!d){var m=$('#formMsg');m.className='msg err';m.textContent='That file could not be used as a photo. Choose a JPG or PNG image.';return}
+  resizeImage(f,function(d,c){
+    if(!d){if(c)return;var m=$('#formMsg');m.className='msg err';m.textContent='That file could not be used as a photo. Choose a JPG or PNG image.';return}
     photoDraft=d;renderPhotoPrev();$('#formMsg').textContent='';
   });
 });
@@ -907,26 +974,29 @@ function buildInvoice(m,i,cb,er){
 function invoice(m,i){toast('Preparing invoice...');buildInvoice(m,i,function(b,n){saveFile(n,b);toast('Invoice ready.')})}
 function sendInvoice(m,i){
   if(!String(m.phone||'').replace(/\D/g,'')){toast('This member has no phone number.');return}
-  var w=null;try{w=window.open('','_blank')}catch(e){}
-  toast('Preparing invoice...');
-  function open(url){if(w)w.location.href=url;else window.open(url,'_blank','noopener')}
+  var dl=$('#waDlg'),tx=$('#waTxt'),go=$('#waGo'),done=false;
+  go.hidden=true;tx.textContent='Preparing the invoice…';
+  try{dl.showModal()}catch(e){dl.setAttribute('open','')}
+  setTimeout(function(){if(!done)tx.textContent='This is taking long. Check your internet connection and try again.'},25000);
+  function ready(url,msg){done=true;go.href=url;go.hidden=false;tx.textContent=msg}
   buildInvoice(m,i,function(b,n){
     var first=m.name.split(' ')[0],gym=state.settings.gym;
-    function textOnly(){saveFile(n,b);open(waLink(m,('Hi '+first+', here is your invoice from '+gym+'. Thank you!').replace(/[{}]/g,'')));toast('Invoice saved. In the chat tap the attach icon and choose it.')}
+    function textOnly(note){saveFile(n,b);ready(waLink(m,('Hi '+first+', here is your invoice from '+gym+'. Thank you!').replace(/[{}]/g,'')),(note||'')+'Invoice saved on your phone. Open WhatsApp, tap the attach icon and choose it.')}
     if(!(LIVE&&session&&session.user&&FB.setInvoice)){textOnly();return}
     var rd=new FileReader();
+    rd.onerror=function(){textOnly('Could not read the invoice. ')};
     rd.onload=function(){
       var ia=new Uint8Array(24);crypto.getRandomValues(ia);
       var id=Array.prototype.map.call(ia,function(x){return (x%36).toString(36)}).join('');
       FB.setInvoice(id,{gid:session.user.uid,gym:state.profile.name||'',name:m.name,pdf:String(rd.result).split(',')[1],createdAt:Date.now()}).then(function(){
-        var link=location.origin+location.pathname+'?inv='+id;
-        open(waLink(m,'Hi '+first+', here is your invoice from '+gym+': '+link+' Thank you!'));
-        toast('Invoice link ready in WhatsApp. Press send.');
-      }).catch(function(){toast('Could not upload the invoice. Sending the message only.');textOnly()});
+        ready(waLink(m,'Hi '+first+', here is your invoice from '+gym+': '+location.origin+location.pathname+'?inv='+id+' Thank you!'),'The invoice link is ready. Tap below, then press send in WhatsApp.');
+      }).catch(function(){textOnly('Could not upload the invoice. ')});
     };
     rd.readAsDataURL(b);
-  },function(){if(w)w.close()});
+  },function(){done=true;tx.textContent='Could not load the PDF tool. Check your internet connection and try again.'});
 }
+$('#waGo').addEventListener('click',function(){setTimeout(function(){try{$('#waDlg').close()}catch(e){$('#waDlg').removeAttribute('open')}},400)});
+$('#waClose').addEventListener('click',function(){try{$('#waDlg').close()}catch(e){$('#waDlg').removeAttribute('open')}});
 function viewInvoice(id){
   gate('<p>Loading invoice…</p>');
   fetch('https://firestore.googleapis.com/v1/projects/'+FBCFG.projectId+'/databases/(default)/documents/invoices/'+id+'?key='+FBCFG.apiKey).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
@@ -957,19 +1027,6 @@ $('#csvBtn').addEventListener('click',function(){
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 
 /* gym profile: logo and details */
-function fitLogo(file,cb){
-  if(!file||file.type.indexOf('image/')!==0){cb(null);return}
-  var fr=new FileReader();
-  fr.onload=function(){var im=new Image();im.onload=function(){
-    var w=im.naturalWidth||256,h=im.naturalHeight||256,k=Math.min(1,256/Math.max(w,h)),c=document.createElement('canvas');
-    c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
-    var x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);
-    var d=c.toDataURL('image/png');
-    if(d.length>150000){x.globalCompositeOperation='destination-over';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);d=c.toDataURL('image/jpeg',0.85)}
-    cb(d.length<250000?d:null)};
-    im.onerror=function(){cb(null)};im.src=fr.result};
-  fr.onerror=function(){cb(null)};fr.readAsDataURL(file);
-}
 function renderProfile(){
   var p=state.profile;
   ['name','city','phone','address','rules'].forEach(function(k){var el=$('#pf-'+k);if(document.activeElement!==el)el.value=p[k]||''});
@@ -988,8 +1045,8 @@ function renderProfile(){
 });
 $('#p-logo').addEventListener('change',function(){
   var f=this.files&&this.files[0],m=$('#logoMsg');this.value='';
-  fitLogo(f,function(d){
-    if(!d){m.className='msg err';m.textContent='Could not use that file. Choose a PNG, JPG or WebP image.';return}
+  fitLogo(f,function(d,c){
+    if(!d){if(c)return;m.className='msg err';m.textContent='Could not use that file. Choose a PNG, JPG or WebP image.';return}
     state.profile.logo=d;save();renderProfile();m.className='msg';m.textContent='Logo saved.';
   });
 });
@@ -1189,8 +1246,9 @@ window.addEventListener('hashchange',function(){route();window.scrollTo(0,0)});
 
 /* ================= gate screens ================= */
 function logoHtml(){return '<div class="logo"><svg class="db" viewBox="0 0 100 40" aria-hidden="true"><g fill="currentColor"><rect x="15" y="3" width="9" height="34" rx="3"/><rect x="76" y="3" width="9" height="34" rx="3"/><rect x="6" y="10" width="7" height="20" rx="2.5" opacity=".7"/><rect x="87" y="10" width="7" height="20" rx="2.5" opacity=".7"/><rect x="0" y="15" width="4" height="10" rx="2" opacity=".45"/><rect x="96" y="15" width="4" height="10" rx="2" opacity=".45"/><rect x="24" y="18" width="10" height="4"/><rect x="66" y="18" width="10" height="4"/></g><g fill="none" stroke="currentColor" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"><path d="M46 15C45 12.5 42.500 11.500 40 11.500C36.500 11.500 33.500 13 33.500 16C33.500 19 36.500 19.800 40 20.500C43.500 21.200 46.500 22 46.500 25C46.500 28 43.500 29.500 40 29.500C37 29.500 34 28.500 33 25.500"/><path d="M67 11.500H55.500V29.500M55.500 20.300H65"/></g></svg><span>Stryve Gym<small>Management</small></span></div>'}
-var APP_VERSION='1.0.0';
+var APP_VERSION='1.1.3';
 function verTxt(){return 'Version '+APP_VERSION}
+$('#appVer').textContent=verTxt();
 function gate(html){mode='';$('#gate').innerHTML='<div class="gate-card">'+logoHtml()+html+'<p class="ver">'+verTxt()+'</p></div>';$('#gate').hidden=false;$('.app').hidden=true}
 function signOutBtn(){return '<button class="btn ghost sm" id="g-out" type="button" style="margin-top:16px">Sign out</button>'}
 function gateSignIn(msg){
