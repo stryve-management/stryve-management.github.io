@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Put the admin Gmail address(es) here, in lower case.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['nihalsidheek7@gmail.com'];
+    }
+
+    // A gym document id is the owner's Firebase user id.
+    function isOwner(gymId) {
+      return request.auth != null && request.auth.uid == gymId;
+    }
+
+    function gymStatus(gymId) {
+      return get(/databases/$(database)/documents/gyms/$(gymId)).data.status;
+    }
+
+    match /gyms/{gymId} {
+      allow read: if isAdmin() || isOwner(gymId);
+
+      // A new gym can only be requested as 'pending', for yourself.
+      allow create: if isAdmin() || (
+        isOwner(gymId)
+        && request.resource.data.keys().hasOnly(['name','ownerUid','ownerEmail','ownerName','status','createdAt','city','phone','address','logo','plans','fields','settings','bulkMsg'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerEmail == request.auth.token.email
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80
+      );
+
+      // Owners of an approved gym can change content, never the status or owner.
+      allow update: if isAdmin() || (
+        isOwner(gymId)
+        && resource.data.status == 'approved'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','city','phone','address','logo','plans','fields','settings','bulkMsg'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80
+        && (!('logo' in request.resource.data) || (request.resource.data.logo is string && request.resource.data.logo.size() < 300000))
+      );
+
+      allow delete: if isAdmin();
+
+      match /members/{memberId} {
+        allow read, write: if isAdmin() || (isOwner(gymId) && gymStatus(gymId) == 'approved');
+      }
+    }
+  }
+}

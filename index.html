@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12161c">
+<title>Stryve Gym Management</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="claude:search" content="Multi-gym membership manager called Stryve Gym Management with an admin panel. Admins approve new gyms, gym owners sign in with Gmail, manage members, subscription plans, WhatsApp renewal reminders and bulk messages, and can back up or restore their data. Runs in demo mode in this preview. Also known as gym SaaS admin or fitness club CRM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Look: refined and professional. Deep ink header, brass accent, hairline borders, soft depth, Plus Jakarta Sans throughout. */
+:root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--ink:#14181f;--mute:#5d6572;--edge:#dfe2e8;--line:#e8eaee;--accent:#a97b38;--accent-ink:#fff;--accent-soft:#f3ead9;--hot:#a97b38;--ok:#1f7a55;--bad:#b23a32;--warn:#9a6410;--warn-bg:#fbf3e2;--c-ok:#2f9e72;--c-warn:#d79a2b;--c-bad:#d0574d;--input:#fff;--sh:rgba(20,24,31,.08);--hd:#12161c;--hd2:#0c0f14;--hd-ink:#eceae5;--hd-mute:#9aa3b0;--r:12px;--r-s:8px;--disp:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--body:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0d1014;--card:#151a21;--ink:#eceae5;--mute:#98a1ae;--edge:#262d38;--line:#1f2630;--accent:#d1a45c;--accent-ink:#14181f;--accent-soft:#2a2316;--hot:#d1a45c;--ok:#4cc794;--bad:#ef7f75;--warn:#e3b04f;--warn-bg:#2a2316;--input:#10141a;--sh:rgba(0,0,0,.45);--hd:#0a0d11;--hd2:#080a0d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1014;--card:#151a21;--ink:#eceae5;--mute:#98a1ae;--edge:#262d38;--line:#1f2630;--accent:#d1a45c;--accent-ink:#14181f;--accent-soft:#2a2316;--hot:#d1a45c;--ok:#4cc794;--bad:#ef7f75;--warn:#e3b04f;--warn-bg:#2a2316;--input:#10141a;--sh:rgba(0,0,0,.45);--hd:#0a0d11;--hd2:#080a0d}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:var(--accent-ink)}
+h1,h2,h3{font-family:var(--disp);font-weight:700;letter-spacing:-.02em;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header and menu */
+.app{min-height:100%}
+.side{background:var(--hd);color:var(--hd-ink);position:relative}
+.side-in{max-width:1240px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;font:800 21px/1 var(--disp);letter-spacing:.12em;text-transform:uppercase}
+.logo small{display:block;font:600 8.5px/1 var(--body);letter-spacing:.38em;text-transform:uppercase;color:var(--accent);margin-top:6px}
+.logo b{color:var(--accent);font-weight:500}
+.side-in .logo{min-width:0}.side-in .logo span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+.db{width:58px;height:23px;color:var(--accent);flex:none}
+.acct{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:500;color:var(--hd-mute);min-width:0}
+.acct #acctName{min-width:0;overflow-wrap:anywhere}
+.acct-r{display:flex;gap:8px;flex:none}
+.side .btn{background:transparent;color:var(--hd-ink);border-color:rgba(236,234,229,.22);box-shadow:none}
+.side .btn:hover{background:rgba(236,234,229,.08);transform:none;box-shadow:none}
+.navbar{background:var(--hd);border-top:1px solid rgba(236,234,229,.08)}
+.nav{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;gap:6px;overflow-x:auto}
+.nav a{display:flex;align-items:center;gap:8px;padding:13px 14px;color:var(--hd-mute);text-decoration:none;font:600 14px var(--body);position:relative;white-space:nowrap;border-bottom:2px solid transparent;transition:color .15s}
+.nav a:hover{color:var(--hd-ink)}
+.nav a[aria-current="page"]{color:var(--hd-ink);border-bottom-color:var(--accent)}
+.nav svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.badge{background:var(--accent);color:var(--accent-ink);font:700 11px/1.6 var(--body);min-width:20px;text-align:center;padding:0 6px;border-radius:99px}
+.badge[hidden]{display:none}
+.nav .short{display:none}
+.stage{max-width:1240px;width:100%;margin:0 auto;padding:40px 24px 64px}
+@media (max-width:700px){
+ .side-in{padding:10px 14px;flex-wrap:nowrap;gap:8px}
+ .logo{font-size:15px;gap:8px;letter-spacing:.08em}.logo small{font-size:7px;letter-spacing:.26em;margin-top:4px}.db{width:40px;height:16px}
+ .acct-r{gap:6px}.side .btn.sm{padding:5px 10px;font-size:12px}
+ .acct #acctName{display:none}
+ .navbar{position:fixed;left:0;right:0;bottom:0;z-index:40;border-top:1px solid rgba(236,234,229,.12);padding-bottom:env(safe-area-inset-bottom)}
+ .nav{padding:0;gap:0;overflow:visible}
+ .nav a{flex:1;flex-direction:column;gap:2px;padding:8px 0 7px;font-size:11px;min-width:0;justify-content:center;border-bottom:0;border-top:2px solid transparent}
+ .nav a[aria-current="page"]{border-top-color:var(--accent);color:var(--accent)}
+ .nav a .t{overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
+ .nav .full{display:none}.nav .short{display:inline}
+ .badge{position:absolute;top:3px;right:12%;font-size:10px;min-width:17px;padding:0 4px}
+ .stage{padding:26px 16px 104px}
+}
+
+/* gate (sign in, register, waiting) */
+.gate{min-height:100%;display:grid;place-items:center;padding:24px;background:radial-gradient(900px 500px at 15% -10%,rgba(169,123,56,.28),transparent 60%),linear-gradient(160deg,#12161c,#0a0d11)}
+.gate-card{width:min(430px,100%);background:var(--card);border:1px solid var(--edge);border-radius:16px;box-shadow:0 30px 70px rgba(0,0,0,.45);padding:34px}
+.gate .logo{margin-bottom:24px;color:var(--ink)}
+.gate h1{font-size:32px;line-height:1.15;margin-bottom:10px}
+.gate p{color:var(--mute);margin:0 0 20px}
+.gbtn{display:block;width:100%;padding:12px 18px}
+.demo-note{background:var(--warn-bg);border:1px solid var(--edge);border-radius:var(--r-s);padding:10px 12px;font-size:13px;margin-bottom:16px;color:var(--ink)}
+.demo-btns{display:grid;gap:10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:var(--hd);color:var(--hd-ink);border:1px solid rgba(236,234,229,.18);border-left:3px solid var(--accent);border-radius:var(--r-s);padding:12px 18px;z-index:60;font-weight:600;font-size:14px;max-width:90vw;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+@media (max-width:700px){.toast{bottom:92px}}
+
+/* page structure */
+.view{display:none}
+.view.on{display:block}
+.card,.view,.fld{position:relative}
+.vh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.vh h1{font-size:clamp(28px,4vw,40px);line-height:1.1;color:var(--ink)}
+.vh p{margin:8px 0 0;color:var(--mute);font-size:15px;max-width:60ch}
+.subnav{display:flex;gap:6px;margin-bottom:24px;flex-wrap:wrap}
+.subnav a,.tab{background:var(--card);color:var(--mute);border:1px solid var(--edge);border-radius:99px;padding:6px 16px;font:600 13px var(--body);cursor:pointer;text-decoration:none;transition:all .15s}
+.subnav a:hover,.tab:hover{color:var(--ink);border-color:var(--mute)}
+.subnav a[aria-current="page"],.tab[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* buttons, cards, labels */
+.btn{background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);border-radius:var(--r-s);padding:10px 20px;font:600 14px/1.2 var(--body);cursor:pointer;transition:filter .15s,background .15s,border-color .15s;display:inline-block;text-align:center;text-decoration:none}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{filter:brightness(.94)}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--edge)}
+.btn.ghost:hover{filter:none;border-color:var(--mute)}
+.btn.wa{background:var(--c-ok);border-color:var(--c-ok);color:#fff}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:var(--r);box-shadow:0 1px 2px var(--sh),0 8px 24px -12px var(--sh);padding:24px}
+.card h2{font-size:21px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font:700 12px/1.5 var(--body);white-space:nowrap;color:var(--ink);background:var(--accent-soft)}
+.p-ok{background:color-mix(in srgb,var(--c-ok) 16%,transparent);color:var(--ok)}
+.p-warn{background:color-mix(in srgb,var(--c-warn) 18%,transparent);color:var(--warn)}
+.p-bad{background:color-mix(in srgb,var(--c-bad) 15%,transparent);color:var(--bad)}
+.sub{font-size:13px;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px;margin:0;padding:8px 0}
+.note{background:var(--warn-bg);border:1px solid var(--edge);border-left:3px solid var(--accent);border-radius:var(--r-s);padding:12px 14px;font-size:14px;margin-bottom:16px}
+.msg{min-height:20px;font-size:14px;font-weight:600;margin:10px 0 0;color:var(--ok)}
+.msg.err{color:var(--bad)}
+.msg a{color:inherit}
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;min-width:0}
+.fld label{font:600 13px var(--body);color:var(--ink)}
+.fld input,.fld select,.fld textarea,.bar input{background:var(--input);color:var(--ink);border:1px solid var(--edge);border-radius:var(--r-s);padding:10px 12px;min-width:0;width:100%;transition:border-color .15s,box-shadow .15s}
+.fld input:focus,.fld select:focus,.fld textarea:focus,.bar input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.prev{background:var(--bg);border:1px dashed var(--edge);border-radius:var(--r-s);padding:12px 14px;font-size:14px;margin-bottom:16px}
+.help{font-size:13px;color:var(--mute);margin:0 0 14px}
+.form{max-width:520px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+
+/* home */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:28px}
+@media (max-width:760px){.tiles{grid-template-columns:1fr 1fr;gap:12px}}
+.tile{display:block;background:var(--card);color:var(--ink);border:1px solid var(--edge);border-top:3px solid var(--accent);border-radius:var(--r);box-shadow:0 1px 2px var(--sh),0 8px 24px -12px var(--sh);padding:16px 20px;text-decoration:none;transition:transform .15s,box-shadow .15s}
+a.tile:hover{transform:translateY(-2px);box-shadow:0 1px 2px var(--sh),0 16px 30px -14px var(--sh)}
+.tile.t-ok{border-top-color:var(--c-ok)}.tile.t-warn{border-top-color:var(--c-warn)}.tile.t-bad{border-top-color:var(--c-bad)}
+.tile .n{font:700 46px/1.1 var(--disp);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tile .l{font:600 13px var(--body);color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;align-items:start}
+.li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li .grow{flex:1;min-width:0}
+.li .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .more{display:inline-block;margin-top:14px;font:600 14px var(--body);color:var(--accent);text-decoration:none}
+.card .more:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* members */
+.bar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:24px}
+.bar input{flex:1 1 220px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:22px}
+.mc{background:var(--card);border:1px solid var(--edge);border-top:3px solid var(--accent);border-radius:var(--r);box-shadow:0 1px 2px var(--sh),0 8px 24px -12px var(--sh);display:flex;flex-direction:column;overflow:hidden}
+.mc.st-ok{border-top-color:var(--c-ok)}.mc.st-warn{border-top-color:var(--c-warn)}.mc.st-bad{border-top-color:var(--c-bad)}
+.mc-band{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;font:600 12px var(--body);color:var(--mute);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.mc-body{padding:16px;display:flex;flex-direction:column;gap:16px}
+.mc-top{display:flex;gap:14px;align-items:center}
+.mc-top .grow{flex:1;min-width:0}
+.mc-top .nm{font:700 19px/1.2 var(--disp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-top .pill{flex:none}
+.av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:700 22px var(--disp);color:var(--ink);background:var(--accent-soft);flex:none}
+img.av{object-fit:cover}
+.av.p-ok{background:color-mix(in srgb,var(--c-ok) 18%,transparent);color:var(--ok)}.av.p-warn{background:color-mix(in srgb,var(--c-warn) 20%,transparent);color:var(--warn)}.av.p-bad{background:color-mix(in srgb,var(--c-bad) 16%,transparent);color:var(--bad)}
+.mc-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--mute)}
+.mc .acts{border-top:1px solid var(--line);padding-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mc .acts .wa{grid-column:1/-1}
+.mc .btn.sm{padding:7px 6px}
+
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--edge);border-radius:16px;box-shadow:0 30px 70px rgba(0,0,0,.35);padding:26px;width:min(440px,92vw)}
+dialog::backdrop{background:rgba(10,13,17,.62);backdrop-filter:blur(3px)}
+
+/* add member */
+.cfg{border:1px dashed var(--edge);border-radius:var(--r-s);padding:12px 14px;margin-bottom:16px}
+.cfg summary{cursor:pointer;font-weight:600}
+.fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 12px}
+.fl label{display:flex;gap:8px;align-items:center;font-size:14px}
+.fl .x{margin-left:auto;background:none;border:0;color:var(--bad);cursor:pointer;font-size:13px;font-weight:600}
+.sr{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+@media (min-width:760px){
+ #addForm{max-width:920px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+ #addForm>.row2,#addForm>.cfg,#addForm>.prev,#addForm>button,#addForm>.msg,#addForm>#extraFields{grid-column:1/-1}
+ #extraFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+}
+.photo{display:flex;gap:14px;align-items:center}
+.ph{width:72px;height:72px;border:1px dashed var(--mute);border-radius:50%;display:grid;place-items:center;color:var(--mute);font:400 26px var(--disp);overflow:hidden;flex:none}
+.ph img{width:100%;height:100%;object-fit:cover}
+.fld:focus-within .photo label.btn{outline:2px solid var(--accent);outline-offset:2px}
+.detTop{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+#detPhoto .av{width:72px;height:72px;font-size:30px}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:14px;margin:0 0 18px}
+.dl dt{font:600 13px var(--body);color:var(--mute);padding-top:1px}
+.dl dd{margin:0;overflow-wrap:anywhere;font-weight:600}
+
+/* reminders, bulk, plans */
+.rem{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:13px 0;border-bottom:1px solid var(--line)}
+.rem:last-child{border-bottom:0}
+.rem .nm{font-weight:600}
+.stack{display:flex;flex-direction:column;gap:24px}
+.pick{max-height:340px;overflow:auto;border:1px solid var(--edge);border-radius:var(--r-s);margin-top:12px}
+.pk{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;font-weight:500}
+.pk:hover{background:var(--bg)}
+.pk:last-child{border-bottom:0}
+.pk .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk input{width:18px;height:18px;accent-color:var(--accent)}
+.bar2{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 16px}
+.bar2 i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .25s}
+.planGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:24px;align-items:start}
+
+/* gym profile and logo */
+.brand-img{height:36px;max-width:150px;width:auto;object-fit:contain;background:#fff;border-radius:8px;padding:3px;flex:none}
+.logoBox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.logoPrev{width:120px;height:120px;border:1px dashed var(--mute);border-radius:var(--r);display:grid;place-items:center;color:var(--mute);font:400 13px var(--body);background:#fff;overflow:hidden;flex:none;text-align:center;padding:8px}
+.logoPrev img{max-width:100%;max-height:100%;object-fit:contain}
+.logoBox:focus-within label.btn{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:700px){.brand-img{height:30px;max-width:110px}}
+
+/* payments, notes, reports */
+dialog{max-height:90vh;overflow:auto}
+.dh{font:700 17px var(--disp);margin:18px 0 6px;padding-top:14px;border-top:1px solid var(--line)}
+.inl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.inl input,.inl select{flex:1 1 90px;min-width:0;background:var(--input);border:1px solid var(--edge);border-radius:var(--r-s);padding:8px 10px}
+.rvs{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:end;height:170px;margin-top:8px}
+.rv{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px;font-size:12px;color:var(--mute)}
+.rvb{width:100%;max-width:56px;background:var(--accent);border-radius:6px 6px 0 0;min-height:3px}
+.rv b{color:var(--ink);font-size:12px}
+.bar select{background:var(--input);border:1px solid var(--edge);border-radius:var(--r-s);padding:9px 10px}
+</style>
+</head>
+<body>
+
+<div id="gate" class="gate"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div class="app" hidden>
+<header class="side">
+  <div class="side-in">
+    <div class="logo" id="brand"><svg class="db" viewBox="0 0 100 40" aria-hidden="true"><g fill="currentColor"><rect x="15" y="3" width="9" height="34" rx="3"/><rect x="76" y="3" width="9" height="34" rx="3"/><rect x="6" y="10" width="7" height="20" rx="2.5" opacity=".7"/><rect x="87" y="10" width="7" height="20" rx="2.5" opacity=".7"/><rect x="0" y="15" width="4" height="10" rx="2" opacity=".45"/><rect x="96" y="15" width="4" height="10" rx="2" opacity=".45"/><rect x="24" y="18" width="10" height="4"/><rect x="66" y="18" width="10" height="4"/></g><g fill="none" stroke="currentColor" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"><path d="M46 15C45 12.5 42.500 11.500 40 11.500C36.500 11.500 33.500 13 33.500 16C33.500 19 36.500 19.800 40 20.500C43.500 21.200 46.500 22 46.500 25C46.500 28 43.500 29.500 40 29.500C37 29.500 34 28.500 33 25.500"/><path d="M67 11.500H55.500V29.500M55.500 20.300H65"/></g></svg><img class="brand-img" id="brandImg" alt="" hidden><span id="brandTxt">Stryve Gym<small>Management</small></span></div>
+    <div class="acct"><span id="acctName"></span><span class="acct-r"><button class="btn ghost sm" id="themeBtn" type="button">Dark mode</button><button class="btn ghost sm" id="signOut" type="button">Sign out</button></span></div>
+  </div>
+  <div class="navbar"><nav class="nav" id="nav" aria-label="Main"></nav></div>
+</header>
+<main class="stage">
+
+
+<!-- HOME -->
+<section class="view" id="v-dashboard" aria-labelledby="h-dash">
+  <header class="vh"><div><h1 id="h-dash">Home</h1><p id="todayLine"></p></div><a class="btn" href="#add-member">Add member</a></header>
+  <div class="tiles">
+    <a class="tile t-ok" href="#members"><div class="n" id="st-active">0</div><div class="l">Active members</div></a>
+    <a class="tile t-warn" href="#reminders"><div class="n" id="st-soon">0</div><div class="l">Ending in 7 days</div></a>
+    <a class="tile t-bad" href="#members"><div class="n" id="st-exp">0</div><div class="l">Expired</div></a>
+    <a class="tile" href="#members"><div class="n" id="st-all">0</div><div class="l">Total members</div></a>
+  </div>
+  <div class="two">
+    <section class="card"><h2>Ending soon</h2><div id="dashSoon"></div><a class="more" href="#reminders">Open reminders</a></section>
+    <section class="card"><h2>Newest members</h2><div id="dashNew"></div><a class="more" href="#members">See all members</a></section>
+    <section class="card"><h2>Birthdays this week</h2><div id="dashBday"></div></section>
+  </div>
+  <section class="card" style="margin-top:24px"><h2>Collections</h2><p class="help" id="revTotal"></p><div class="rvs" id="revBars"></div></section>
+</section>
+
+<!-- MEMBERS -->
+<section class="view" id="v-members" aria-labelledby="h-mem">
+  <header class="vh"><div><h1 id="h-mem">Members</h1><p id="memCount"></p></div><a class="btn" href="#add-member">Add member</a></header>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search name or number" aria-label="Search members">
+    <select id="planF" aria-label="Filter by plan"><option value="">All plans</option></select>
+    <button class="btn ghost sm" id="csvBtn" type="button">Export CSV</button>
+    <div class="tabs" id="tabs">
+      <button class="tab" type="button" data-f="all" aria-pressed="true">All</button>
+      <button class="tab" type="button" data-f="active" aria-pressed="false">Active</button>
+      <button class="tab" type="button" data-f="soon" aria-pressed="false">Ending soon</button>
+      <button class="tab" type="button" data-f="expired" aria-pressed="false">Expired</button>
+    </div>
+  </div>
+  <div class="cards" id="cards"></div>
+  <p class="empty" id="noRows" hidden>No members match.</p>
+</section>
+
+<!-- ADD MEMBER -->
+<section class="view" id="v-add-member" aria-labelledby="h-add">
+  <header class="vh"><div><h1 id="h-add">Add member</h1><p>Enter the details and choose a subscription.</p></div></header>
+  <form class="card form" id="addForm" novalidate>
+    <div class="fld"><label for="f-name">Full name</label><input id="f-name" autocomplete="off" required></div>
+    <div class="fld"><label for="f-phone">WhatsApp number</label><input id="f-phone" inputmode="tel" placeholder="98765 43210" autocomplete="off" required></div>
+    <div class="row2">
+      <div class="fld"><label for="f-plan">Subscription</label><select id="f-plan"></select></div>
+      <div class="fld"><label for="f-paid">Amount paid (₹)</label><input id="f-paid" type="number" min="0" step="1"></div>
+    </div>
+    <div class="fld"><label for="f-start">Start date</label><input id="f-start" type="date" required></div>
+    <div class="fld">
+      <label for="f-photo">Photo (optional)</label>
+      <div class="photo"><div class="ph" id="photoPrev" aria-hidden="true">+</div><div class="acts"><label class="btn ghost sm" for="f-photo">Choose photo</label><button class="btn ghost sm" type="button" id="photoClear" hidden>Remove</button></div></div>
+      <input id="f-photo" type="file" accept="image/*" class="sr">
+    </div>
+    <div id="extraFields"></div>
+    <details class="cfg" id="fieldCfg">
+      <summary>Choose which extra details to ask for</summary>
+      <p class="help" style="margin-top:10px">Tick the details you want on this form. Name, number, subscription and start date are always asked.</p>
+      <div class="fl" id="fieldList"></div>
+      <div class="row2" style="margin-top:14px;align-items:end"><div class="fld" style="margin:0"><label for="c-label">Your own detail</label><input id="c-label" placeholder="Locker number, Referred by" autocomplete="off"></div><button class="btn ghost" type="button" id="addCustom">Add detail</button></div>
+    </details>
+    <div class="prev" id="expPrev"></div>
+    <button class="btn" type="submit">Save member</button>
+    <p class="msg" id="formMsg" role="status" aria-live="polite"></p>
+  </form>
+</section>
+
+<!-- REMINDERS -->
+<section class="view" id="v-reminders" aria-labelledby="h-rem">
+  <header class="vh"><div><h1 id="h-rem">Reminders</h1><p>Members whose plan ends within 7 days. Tap Send and WhatsApp opens with the message ready.</p></div></header>
+  <div class="stack">
+    <section class="card"><h2>To send</h2><div id="remDue"></div></section>
+    <section class="card"><h2>Already sent</h2><div id="remSent"></div></section>
+  </div>
+</section>
+
+<!-- BULK -->
+<section class="view" id="v-bulk" aria-labelledby="h-bulk">
+  <header class="vh"><div><h1 id="h-bulk">Bulk message</h1><p>Send one message to many members. WhatsApp opens for each person in turn.</p></div></header>
+  <div class="planGrid">
+    <section class="card">
+      <h2>1. Choose members</h2>
+      <div class="tabs" id="audTabs">
+        <button class="tab" type="button" data-aud="all" aria-pressed="false">All</button>
+        <button class="tab" type="button" data-aud="active" aria-pressed="false">Active</button>
+        <button class="tab" type="button" data-aud="soon" aria-pressed="false">Ending soon</button>
+        <button class="tab" type="button" data-aud="expired" aria-pressed="false">Expired</button>
+        <button class="tab" type="button" data-aud="none" aria-pressed="false">Clear</button>
+      </div>
+      <p class="sub" id="selCount" style="margin:10px 0 0"></p>
+      <div class="pick" id="bulkList"></div>
+    </section>
+    <section class="card">
+      <h2>2. Write message</h2>
+      <div class="fld"><label for="b-msg">Message</label><textarea id="b-msg" rows="6"></textarea></div>
+      <p class="help">Use {name}, {gym}, {plan}, {date} and {when} to personalise each message.</p>
+      <div class="prev" id="bulkPrev"></div>
+      <button class="btn" id="bulkStart" type="button">Start sending</button>
+      <p class="msg err" id="bulkErr" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+  <section class="card" id="bulkRun" hidden style="margin-top:16px" aria-live="polite">
+    <h2>Sending</h2>
+    <p class="sub" id="runCount" style="margin:0"></p>
+    <div class="bar2"><i id="runBar"></i></div>
+    <div id="runBody"></div>
+  </section>
+</section>
+
+<!-- PLANS -->
+<!-- GYM PROFILE -->
+<section class="view" id="v-profile" aria-labelledby="h-prof">
+  <nav class="subnav" aria-label="Setup"><a href="#profile">Gym profile</a><a href="#plans">Plans</a><a href="#message-setup">Messages</a><a href="#backup">Backup</a></nav>
+  <header class="vh"><div><h1 id="h-prof">Gym profile</h1><p>Your logo and details. The logo shows in the top bar. Changes save as you type.</p></div></header>
+  <div class="planGrid">
+    <section class="card">
+      <h2>Logo</h2>
+      <div class="logoBox">
+        <div class="logoPrev" id="logoPrev"></div>
+        <div class="acts"><label class="btn sm" for="p-logo">Upload logo</label><input class="sr" type="file" id="p-logo" accept="image/*"><button class="btn ghost sm" type="button" id="logoClear">Remove</button></div>
+      </div>
+      <p class="help" style="margin-top:14px">PNG, JPG or WebP. A square or wide logo on a transparent background looks best. It is resized automatically.</p>
+      <p class="msg" id="logoMsg" role="status" aria-live="polite"></p>
+    </section>
+    <section class="card">
+      <h2>Details</h2>
+      <div class="fld"><label for="pf-name">Gym name</label><input id="pf-name" maxlength="80" autocomplete="off"></div>
+      <div class="row2">
+        <div class="fld"><label for="pf-city">City or place</label><input id="pf-city" maxlength="80" autocomplete="off"></div>
+        <div class="fld"><label for="pf-phone">Phone</label><input id="pf-phone" maxlength="30" inputmode="tel" autocomplete="off"></div>
+      </div>
+      <div class="fld"><label for="pf-address">Address</label><textarea id="pf-address" rows="3" maxlength="200"></textarea></div>
+      <p class="help">The sign-in email cannot be changed here.</p>
+    </section>
+  </div>
+</section>
+
+<section class="view" id="v-plans" aria-labelledby="h-plans">
+  <nav class="subnav" aria-label="Setup"><a href="#profile">Gym profile</a><a href="#plans">Plans</a><a href="#message-setup">Messages</a><a href="#backup">Backup</a></nav>
+  <header class="vh"><div><h1 id="h-plans">Plans</h1><p>These appear when you add or renew a member. Removing a plan does not change members already on it.</p></div></header>
+  <div class="planGrid">
+    <section class="card"><h2>Current plans</h2><div id="planList"></div></section>
+    <section class="card">
+      <h2>New plan</h2>
+      <div class="fld"><label for="p-name">Plan name</label><input id="p-name" placeholder="Couples, Student, Weekly pass" autocomplete="off"></div>
+      <div class="row2">
+        <div class="fld"><label for="p-months">Duration (months)</label><input id="p-months" type="number" min="1" max="60" step="1"></div>
+        <div class="fld"><label for="p-price">Price (₹)</label><input id="p-price" type="number" min="0" step="1"></div>
+      </div>
+      <button class="btn" type="button" id="addPlan">Add plan</button>
+      <p class="msg" id="planMsg" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+</section>
+
+<!-- MESSAGE SETUP -->
+<section class="view" id="v-message-setup" aria-labelledby="h-msg">
+  <nav class="subnav" aria-label="Setup"><a href="#profile">Gym profile</a><a href="#plans">Plans</a><a href="#message-setup">Messages</a><a href="#backup">Backup</a></nav>
+  <header class="vh"><div><h1 id="h-msg">Messages</h1><p>The WhatsApp text sent to members before their plan ends.</p></div></header>
+  <div class="card form">
+    <div class="fld"><label for="s-gym">Gym name in message</label><input id="s-gym"></div>
+    <div class="fld"><label for="s-cc">Country code for 10-digit numbers</label><input id="s-cc" inputmode="numeric"></div>
+    <div class="fld"><label for="s-tpl">Message template</label><textarea id="s-tpl" rows="6"></textarea></div>
+    <p class="help">Use {name}, {gym}, {plan}, {date} and {when}. Changes save as you type.</p>
+    <div class="prev" id="tplPrev"></div>
+    <button class="btn ghost sm" type="button" id="tplReset">Restore default message</button>
+  </div>
+</section>
+
+<!-- BACKUP (owner) -->
+<section class="view" id="v-backup" aria-labelledby="h-bk">
+  <nav class="subnav" aria-label="Setup"><a href="#profile">Gym profile</a><a href="#plans">Plans</a><a href="#message-setup">Messages</a><a href="#backup">Backup</a></nav>
+  <header class="vh"><div><h1 id="h-bk">Backup</h1><p>Keep a copy of your members, plans and messages. Restore it if data is lost.</p></div></header>
+  <div class="planGrid">
+    <section class="card">
+      <h2>Back up</h2>
+      <p class="help" id="lastBk"></p>
+      <div class="acts"><button class="btn" id="o-dl" type="button">Download backup</button><button class="btn ghost" id="o-copy" type="button">Copy backup</button></div>
+      <p class="help" id="bkNote" style="margin-top:12px"></p>
+    </section>
+    <section class="card">
+      <h2>Restore</h2>
+      <p class="help">Choose a backup file. You see a summary before anything changes.</p>
+      <div class="acts"><label class="btn ghost" for="o-file">Choose backup file</label></div>
+      <input id="o-file" type="file" accept=".json,application/json" class="sr">
+      <details class="cfg" style="margin:14px 0 0"><summary>Paste backup text instead</summary>
+        <div class="fld" style="margin:10px 0"><label for="o-paste">Backup text</label><textarea id="o-paste" rows="5"></textarea></div>
+        <button class="btn ghost sm" id="o-paste-go" type="button">Review restore</button>
+      </details>
+    </section>
+  </div>
+</section>
+
+<!-- ADMIN: GYMS -->
+<section class="view" id="v-admin-gyms" aria-labelledby="h-ag">
+  <header class="vh"><div><h1 id="h-ag">Gyms</h1><p>Only you can allow a new gym to start. Approve or reject each request.</p></div></header>
+  <div class="tiles">
+    <div class="tile t-warn"><div class="n" id="ag-pending">0</div><div class="l">Waiting for approval</div></div>
+    <div class="tile t-ok"><div class="n" id="ag-approved">0</div><div class="l">Approved gyms</div></div>
+    <div class="tile t-bad"><div class="n" id="ag-other">0</div><div class="l">Suspended or rejected</div></div>
+    <div class="tile"><div class="n" id="ag-all">0</div><div class="l">All gyms</div></div>
+  </div>
+  <div class="bar">
+    <input id="gq" type="search" placeholder="Search gym or owner email" aria-label="Search gyms">
+    <div class="tabs" id="gTabs">
+      <button class="tab" type="button" data-g="pending" aria-pressed="true">Pending</button>
+      <button class="tab" type="button" data-g="approved" aria-pressed="false">Approved</button>
+      <button class="tab" type="button" data-g="other" aria-pressed="false">Suspended or rejected</button>
+      <button class="tab" type="button" data-g="all" aria-pressed="false">All</button>
+    </div>
+  </div>
+  <div class="cards" id="gymCards"></div>
+  <p class="empty" id="noGyms" hidden></p>
+</section>
+
+<!-- ADMIN: BACKUP -->
+<section class="view" id="v-admin-backup" aria-labelledby="h-ab">
+  <header class="vh"><div><h1 id="h-ab">Backup</h1><p>Back up or restore every gym. To restore one gym, use Restore on its card.</p></div></header>
+  <div class="planGrid">
+    <section class="card">
+      <h2>Back up all gyms</h2>
+      <p class="help" id="aLast"></p>
+      <div class="acts"><button class="btn" id="a-dl" type="button">Download all gyms</button><button class="btn ghost" id="a-copy" type="button">Copy all gyms</button></div>
+    </section>
+    <section class="card">
+      <h2>Restore gyms</h2>
+      <p class="help">Restores every gym in the file. Approval status of existing gyms stays as it is.</p>
+      <div class="acts"><label class="btn ghost" for="a-file">Choose backup file</label></div>
+      <input id="a-file" type="file" accept=".json,application/json" class="sr">
+      <details class="cfg" style="margin:14px 0 0"><summary>Paste backup text instead</summary>
+        <div class="fld" style="margin:10px 0"><label for="a-paste">Backup text</label><textarea id="a-paste" rows="5"></textarea></div>
+        <button class="btn ghost sm" id="a-paste-go" type="button">Review restore</button>
+      </details>
+    </section>
+  </div>
+  <input id="g-file" type="file" accept=".json,application/json" class="sr" aria-label="Backup file for one gym">
+</section>
+
+</main>
+</div>
+
+<dialog id="renewDlg">
+  <form method="dialog" id="renewForm">
+    <h3 style="font-size:26px;margin-bottom:6px">Renew membership</h3>
+    <p class="help" id="renewWho"></p>
+    <div class="fld"><label for="r-plan">Subscription</label><select id="r-plan"></select></div>
+    <div class="fld"><label for="r-paid">Amount paid (₹)</label><input id="r-paid" type="number" min="0" step="1"></div>
+    <div class="prev" id="renewPrev"></div>
+    <div class="acts"><button class="btn" type="submit">Renew</button><button class="btn ghost" type="button" id="renewCancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="rsDlg">
+  <h3 style="font-size:26px;margin-bottom:10px">Restore backup</h3>
+  <div id="rsBody"></div>
+  <div class="acts"><button class="btn" id="rsGo" type="button">Replace data</button><button class="btn ghost" id="rsFirst" type="button">Back up current data first</button><button class="btn ghost" id="rsCancel" type="button">Cancel</button></div>
+</dialog>
+
+<dialog id="detDlg">
+  <div class="detTop"><div id="detPhoto"></div><div><h3 id="detName" style="font-size:26px"></h3><label class="btn ghost sm" for="d-photo" style="margin-top:6px">Change photo</label></div></div>
+  <input id="d-photo" type="file" accept="image/*" class="sr">
+  <div id="detBody"></div>
+  <button class="btn ghost" type="button" id="detClose">Close</button>
+</dialog>
+
+<!--CFG--><script src="firebase-config.js"></script><!--/CFG-->
+<script>
+(function(){
+var DEFAULT_PLANS=[{id:'1m',name:'Monthly',months:1,price:1000},{id:'3m',name:'Quarterly',months:3,price:2700},{id:'6m',name:'Half-yearly',months:6,price:5000},{id:'12m',name:'Yearly',months:12,price:9000}];
+function copyPlans(){return DEFAULT_PLANS.map(function(p){return Object.assign({},p)})}
+var DEF_TPL='Hi {name}, this is {gym}. Your {plan} membership expires {when} (on {date}). Renew at the front desk to keep training without a break. See you at the gym!';
+var FIELD_CATALOG=[
+ {id:'email',label:'Email',type:'email'},
+ {id:'altphone',label:'Alternate phone',type:'tel'},
+ {id:'dob',label:'Date of birth',type:'date'},
+ {id:'gender',label:'Gender',type:'select',opts:['Female','Male','Other']},
+ {id:'bloodgroup',label:'Blood group',type:'select',opts:['A+','A-','B+','B-','AB+','AB-','O+','O-']},
+ {id:'height',label:'Height (cm)',type:'number'},
+ {id:'weight',label:'Weight (kg)',type:'number'},
+ {id:'address',label:'Address (house, street, area)',type:'text'},
+ {id:'city',label:'City or place',type:'text'},
+ {id:'state',label:'State',type:'text'},
+ {id:'pincode',label:'Pincode',type:'text'},
+ {id:'emergency',label:'Emergency contact (name and number)',type:'text'},
+ {id:'occupation',label:'Occupation',type:'text'},
+ {id:'goal',label:'Fitness goal',type:'text'},
+ {id:'trainer',label:'Trainer',type:'text'},
+ {id:'health',label:'Health notes or injuries',type:'text'},
+ {id:'referral',label:'Referred by',type:'text'}
+];
+function defaultFields(){return {v:2,on:['email','dob','gender','height','weight','address','city','pincode','emergency','goal'],custom:[]}}
+var DEF_BULK='Hi {name}, a quick update from {gym}: ';
+var state={members:[],plans:copyPlans(),fields:defaultFields(),bulkMsg:DEF_BULK,settings:{gym:'Stryve Gym',cc:'91',tpl:DEF_TPL},profile:{name:'Gym',city:'',phone:'',address:'',logo:''}};
+var filter='all',renewId=null,extraDraft={},bulkSel={},bulkQ=[],bulkI=0,photoDraft='',detId=null;
+var ICONS={
+ home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3.5 3.5 0 010 7M18 14c2.5.6 4 2.5 4 6"/>',
+ plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+ bell:'<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/>',
+ card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+ send:'<path d="M3 11l18-8-8 18-2-8z"/>'
+};
+var NAV=[];
+
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pad(n){return String(n).padStart(2,'0')}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function parse(s){var p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
+function today(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function addMonths(d,n){var r=new Date(d.getFullYear(),d.getMonth()+n,1);var last=new Date(r.getFullYear(),r.getMonth()+1,0).getDate();r.setDate(Math.min(d.getDate(),last));return r}
+function expiryOf(startIso,months){var e=addMonths(parse(startIso),months);e.setDate(e.getDate()-1);return iso(e)}
+function fmt(s){return parse(s).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
+function plan(id){return state.plans.filter(function(p){return p.id===id})[0]||state.plans[0]||{id:'x',name:'Custom',months:1,price:0}}
+function planOf(m){var p=state.plans.filter(function(x){return x.id===m.plan})[0];return p||{id:m.plan,name:m.planName||'Custom',months:m.months||1,price:m.paid||0}}
+function daysLeft(m){return Math.round((parse(m.expiry)-today())/864e5)}
+function status(m){var d=daysLeft(m);return d<0?'expired':(d<=7?'soon':'active')}
+function whenText(d){return d===0?'today':d===1?'tomorrow':'in '+d+' days'}
+function pillFor(m){
+  var k=status(m),d=daysLeft(m);
+  return k==='expired'?'<span class="pill p-bad">Expired '+(-d)+'d ago</span>':k==='soon'?'<span class="pill p-warn">'+(d===0?'Ends today':d+' days left')+'</span>':'<span class="pill p-ok">'+d+' days left</span>';
+}
+function avHtml(m){return m.photo?'<img class="av" alt="" src="'+m.photo+'">':'<div class="av '+pcls(m)+'" aria-hidden="true">'+esc(m.name.trim().charAt(0).toUpperCase())+'</div>'}
+function stc(m){var k=status(m);return k==='expired'?'bad':k==='soon'?'warn':'ok'}
+function pcls(m){var k=status(m);return k==='expired'?'p-bad':k==='soon'?'p-warn':'p-ok'}
+function sentFlag(m){return !!(m.reminded&&m.reminded[m.expiry])}
+function isDue(m){var d=daysLeft(m);return d>=0&&d<=7&&!sentFlag(m)}
+
+function waLink(m,tpl){
+  var d=daysLeft(m),p=planOf(m);
+  var msg=(tpl||state.settings.tpl).replace(/\{name\}/g,m.name.split(' ')[0]).replace(/\{gym\}/g,state.settings.gym).replace(/\{plan\}/g,p.name).replace(/\{date\}/g,fmt(m.expiry)).replace(/\{when\}/g,d<0?'on '+fmt(m.expiry):whenText(d));
+  var num=String(m.phone).replace(/\D/g,'');
+  if(num.length===10)num=state.settings.cc.replace(/\D/g,'')+num;
+  return 'https://wa.me/'+num+'?text='+encodeURIComponent(msg);
+}
+function waBtn(m,label,cls){return '<a class="btn wa '+(cls||'sm')+' wa-link" data-id="'+m.id+'" href="'+waLink(m)+'" target="_blank" rel="noopener">'+label+'</a>'}
+
+/* renderers */
+function renderStats(){
+  var a=0,s=0,e=0;state.members.forEach(function(m){var k=status(m);if(k==='expired')e++;else{a++;if(k==='soon')s++}});
+  $('#st-active').textContent=a;$('#st-soon').textContent=s;$('#st-exp').textContent=e;$('#st-all').textContent=state.members.length;
+  $('#todayLine').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+function renderDash(){
+  var soon=state.members.filter(function(m){var d=daysLeft(m);return d>=0&&d<=7}).sort(function(a,b){return daysLeft(a)-daysLeft(b)}).slice(0,5);
+  $('#dashSoon').innerHTML=soon.length?soon.map(function(m){return '<div class="li"><div class="grow"><div class="nm">'+esc(m.name)+'</div><div class="sub">'+esc(planOf(m).name)+' ends '+fmt(m.expiry)+'</div></div>'+pillFor(m)+'</div>'}).join(''):'<p class="empty">Nobody has a plan ending in the next 7 days.</p>';
+  var nw=state.members.slice().sort(function(a,b){return parse(b.start)-parse(a.start)}).slice(0,4);
+  $('#dashNew').innerHTML=nw.length?nw.map(function(m){return '<div class="li"><div class="grow"><div class="nm">'+esc(m.name)+'</div><div class="sub">Joined '+fmt(m.start)+' on '+esc(planOf(m).name)+'</div></div></div>'}).join(''):'<p class="empty">No members yet. Add your first one.</p>';
+}
+var curList=[];
+function renderMembers(){
+  var q=$('#q').value.trim().toLowerCase(),sel=$('#planF'),pv=sel.value;
+  var ph='<option value="">All plans</option>'+state.plans.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'}).join('');
+  if(sel.dataset.k!==ph){sel.innerHTML=ph;sel.dataset.k=ph;sel.value=pv}
+  var pf=sel.value;
+  var list=state.members.filter(function(m){
+    if(filter==='active'&&status(m)==='expired')return false;
+    if(filter==='soon'&&status(m)!=='soon')return false;
+    if(filter==='expired'&&status(m)!=='expired')return false;
+    if(pf&&m.plan!==pf)return false;
+    return !q||m.name.toLowerCase().indexOf(q)>-1||String(m.phone).indexOf(q)>-1;
+  }).sort(function(a,b){return parse(a.expiry)-parse(b.expiry)});curList=list;
+  $('#memCount').textContent=state.members.length+(state.members.length===1?' member':' members')+' in total';
+  $('#noRows').hidden=list.length>0;
+  $('#cards').innerHTML=list.map(function(m){
+    return '<article class="mc st-'+stc(m)+'"><div class="mc-band"><span>'+(m.sample?'Sample pass':esc(state.settings.gym||'Gym')+' pass')+'</span><span>#'+esc(String(m.id).slice(-4).toUpperCase())+'</span></div><div class="mc-body"><div class="mc-top">'+avHtml(m)+'<div class="grow"><div class="nm">'+esc(m.name)+'</div><div class="sub">'+esc(m.phone)+'</div></div>'+pillFor(m)+'</div>'
+    +'<div class="mc-meta"><span>'+esc(planOf(m).name)+' · ₹'+(m.paid||0)+'</span><span class="sub">Ends '+fmt(m.expiry)+(sentFlag(m)?' · reminder sent':'')+'</span></div>'
+    +'<div class="acts">'+waBtn(m,'WhatsApp')+'<button class="btn ghost sm" type="button" data-det="'+m.id+'">Details</button><button class="btn ghost sm" type="button" data-renew="'+m.id+'">Renew</button><button class="btn ghost sm" type="button" data-del="'+m.id+'">Remove</button></div></div></article>';
+  }).join('');
+}
+function renderReminders(){
+  var due=state.members.filter(isDue).sort(function(a,b){return daysLeft(a)-daysLeft(b)});
+  $('#remDue').innerHTML=due.length?due.map(function(m){var d=daysLeft(m);return '<div class="rem"><div><div class="nm">'+esc(m.name)+'</div><div class="sub">'+esc(planOf(m).name)+' ends '+whenText(d)+' ('+fmt(m.expiry)+')</div></div>'+waBtn(m,'Send on WhatsApp','')+'</div>'}).join(''):'<p class="empty">All caught up. Anyone with 7 days or less left will show here.</p>';
+  var sent=state.members.filter(function(m){var d=daysLeft(m);return d>=0&&d<=7&&sentFlag(m)}).sort(function(a,b){return daysLeft(a)-daysLeft(b)});
+  $('#remSent').innerHTML=sent.length?sent.map(function(m){return '<div class="rem"><div><div class="nm">'+esc(m.name)+'</div><div class="sub">Sent '+fmt(m.reminded[m.expiry])+' · plan ends '+fmt(m.expiry)+'</div></div>'+waBtn(m,'Send again','sm')+'</div>'}).join(''):'<p class="empty">No reminders sent for current plans yet.</p>';
+}
+function renderPlans(sel){sel.innerHTML=state.plans.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+' ('+p.months+' mo) - ₹'+p.price+'</option>'}).join('')}
+function renderPlanList(){
+  $('#planList').innerHTML=state.plans.map(function(p){
+    var n=state.members.filter(function(m){return m.plan===p.id}).length;
+    return '<div class="li"><div class="grow"><div class="nm">'+esc(p.name)+'</div><div class="sub">'+p.months+(p.months===1?' month':' months')+' · ₹'+p.price+' · '+n+(n===1?' member':' members')+'</div></div><button class="btn ghost sm" type="button" data-delplan="'+p.id+'"'+(state.plans.length<2?' disabled title="Keep at least one plan"':'')+'>Remove</button></div>';
+  }).join('');
+}
+function renderAddPrev(){
+  var s=$('#f-start').value;if(!s){$('#expPrev').textContent='Pick a start date.';return}
+  var p=plan($('#f-plan').value);$('#expPrev').innerHTML='Membership ends on <strong>'+fmt(expiryOf(s,p.months))+'</strong>. A reminder is due 7 days before.';
+}
+function renderTplPrev(){
+  var fake={name:'Arjun Reddy',phone:'9876543210',plan:'',planName:plan('').name,expiry:iso(new Date(today().getTime()+7*864e5))};
+  $('#tplPrev').textContent='Preview: '+decodeURIComponent(waLink(fake).split('text=')[1]);
+}
+function renderAll(){renderReports();renderStats();renderDash();renderMembers();renderReminders();renderPlanList();renderAddPrev();renderTplPrev();renderBulkList();renderBulkRun();renderNav(curHash)}
+function refreshPlans(){
+  var a=$('#f-plan').value;renderPlans($('#f-plan'));renderPlans($('#r-plan'));
+  if(a)$('#f-plan').value=a;if(!$('#f-plan').value)$('#f-plan').selectedIndex=0;
+  $('#f-paid').value=plan($('#f-plan').value).price;renderAll();
+}
+
+/* extra member details */
+function allFields(){return FIELD_CATALOG.concat(state.fields.custom.map(function(c){return {id:c.id,label:c.label,type:'text',custom:true}}))}
+function renderFieldCfg(){
+  $('#fieldList').innerHTML=allFields().map(function(f){return '<label><input type="checkbox" data-fld="'+f.id+'"'+(state.fields.on.indexOf(f.id)>-1?' checked':'')+'> '+esc(f.label)+(f.custom?'<button type="button" class="x" data-delfld="'+f.id+'">Delete</button>':'')+'</label>'}).join('');
+}
+function renderExtras(){
+  var on=allFields().filter(function(f){return state.fields.on.indexOf(f.id)>-1});
+  $('#extraFields').innerHTML=on.map(function(f){
+    var inp=f.type==='select'
+      ?'<select id="x-'+f.id+'" data-x="'+f.id+'"><option value="">Select</option>'+f.opts.map(function(o){return '<option'+(extraDraft[f.id]===o?' selected':'')+'>'+o+'</option>'}).join('')+'</select>'
+      :'<input id="x-'+f.id+'" data-x="'+f.id+'" type="'+f.type+'" value="'+esc(extraDraft[f.id]||'')+'"'+(f.type==='number'?' min="0" step="any"':'')+' autocomplete="off">';
+    return '<div class="fld"><label for="x-'+f.id+'">'+esc(f.label)+' <span class="sub">(optional)</span></label>'+inp+'</div>';
+  }).join('');
+}
+$('#extraFields').addEventListener('input',function(e){var k=e.target.dataset.x;if(k)extraDraft[k]=e.target.value});
+$('#fieldList').addEventListener('change',function(e){
+  var k=e.target.dataset.fld;if(!k)return;
+  var i=state.fields.on.indexOf(k);
+  if(e.target.checked&&i<0)state.fields.on.push(k);
+  if(!e.target.checked&&i>-1)state.fields.on.splice(i,1);
+  save();renderExtras();
+});
+$('#fieldList').addEventListener('click',function(e){
+  var b=e.target.closest('[data-delfld]');if(!b)return;
+  var k=b.dataset.delfld;
+  state.fields.custom=state.fields.custom.filter(function(c){return c.id!==k});
+  state.fields.on=state.fields.on.filter(function(x){return x!==k});delete extraDraft[k];
+  save();renderFieldCfg();renderExtras();
+});
+$('#addCustom').addEventListener('click',function(){
+  var l=$('#c-label').value.trim();if(!l){$('#c-label').focus();return}
+  var id='c'+Date.now();state.fields.custom.push({id:id,label:l});state.fields.on.push(id);
+  $('#c-label').value='';save();renderFieldCfg();renderExtras();
+});
+function bmiRow(m){
+  var hh,ww;(m.extra||[]).forEach(function(x){if(x.label==='Height (cm)')hh=parseFloat(x.value);if(x.label==='Weight (kg)')ww=parseFloat(x.value)});
+  if(!(hh>50&&ww>10))return [];
+  var b=ww/Math.pow(hh/100,2),c=b<18.5?'underweight':b<25?'healthy range':b<30?'overweight':'obese';
+  return [['BMI',b.toFixed(1)+' ('+c+')']];
+}
+function fillDetails(m){
+  $('#detName').textContent=m.name;
+  $('#detPhoto').innerHTML=avHtml(m);
+  var rows=[['Phone',m.phone],['Plan',planOf(m).name+' (₹'+(m.paid||0)+')'],['Started',fmt(m.start)],['Ends',fmt(m.expiry)]].concat((m.extra||[]).map(function(x){return [x.label,x.value]})).concat(bmiRow(m));
+  var h='<dl class="dl">'+rows.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>'}).join('')+'</dl>';
+  var pays=m.pays||[],notes=m.notes||[];
+  h+='<h4 class="dh">Payments</h4>'+(pays.length?pays.map(function(p,i){return '<div class="li"><div class="grow"><div class="nm">₹'+p.a+'</div><div class="sub">'+fmt(p.d)+' · '+esc(p.mode)+'</div></div><div class="acts"><button class="btn ghost sm" type="button" data-inv="'+i+'">Invoice PDF</button><button class="btn ghost sm" type="button" data-rcpt="'+i+'">Receipt</button></div></div>'}).reverse().join(''):'<p class="empty">No payments recorded.</p>');
+  h+='<div class="inl"><input id="pay-a" type="number" min="1" placeholder="Amount (₹)" aria-label="Amount"><select id="pay-mode" aria-label="Payment mode"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank</option></select><button class="btn sm" type="button" data-addpay="1">Record payment</button></div>';
+  h+='<h4 class="dh">Pause membership</h4><p class="help">Adds the paused days to the end date.</p><div class="inl"><input id="fz-d" type="number" min="1" max="365" placeholder="Days" aria-label="Days to pause"><button class="btn ghost sm" type="button" data-freeze="1">Pause</button></div>';
+  h+='<h4 class="dh">Notes</h4>'+(notes.length?notes.map(function(n){return '<div class="li"><div class="grow"><div class="sub">'+fmt(n.d)+'</div><div>'+esc(n.t)+'</div></div></div>'}).reverse().join(''):'<p class="empty">No notes yet.</p>');
+  h+='<div class="inl"><input id="nt-t" maxlength="300" placeholder="Add a note" aria-label="Note"><button class="btn ghost sm" type="button" data-addnote="1">Add</button></div>';
+  $('#detBody').innerHTML=h;
+}
+function curMem(){return state.members.filter(function(x){return x.id===detId})[0]}
+function logPay(m,a,mode){if(!Array.isArray(m.pays))m.pays=[];m.pays.push({d:iso(today()),a:a,mode:mode||'Cash'})}
+function logNote(m,t){if(!Array.isArray(m.notes))m.notes=[];m.notes.push({d:iso(today()),t:String(t).slice(0,300)})}
+$('#detBody').addEventListener('click',function(e){
+  var m=curMem();if(!m)return;var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.addpay){var a=Number($('#pay-a').value);if(!(a>0)){$('#pay-a').focus();return}logPay(m,a,$('#pay-mode').value);save();fillDetails(m);renderAll();return}
+  if(b.dataset.inv!==undefined){invoice(m,+b.dataset.inv);return}
+  if(b.dataset.rcpt!==undefined){var p=m.pays[+b.dataset.rcpt];if(!p)return;window.open(waLink(m,'Receipt from {gym}: Rs '+p.a+' received on '+fmt(p.d)+' by '+p.mode+' for {plan}. Valid till {date}. Thank you, {name}!'),'_blank','noopener');return}
+  if(b.dataset.freeze){var d=parseInt($('#fz-d').value,10);if(!(d>=1&&d<=365)){$('#fz-d').focus();return}var e2=parse(m.expiry);e2.setDate(e2.getDate()+d);m.expiry=iso(e2);m.reminded={};logNote(m,'Paused for '+d+' days. New end date '+fmt(m.expiry)+'.');save();fillDetails(m);renderAll();return}
+  if(b.dataset.addnote){var t=$('#nt-t').value.trim();if(!t){$('#nt-t').focus();return}logNote(m,t);save();fillDetails(m);return}
+});
+function openDetails(id){
+  var m=state.members.filter(function(x){return x.id===id})[0];if(!m)return;
+  detId=id;fillDetails(m);
+  try{$('#detDlg').showModal()}catch(e){$('#detDlg').setAttribute('open','')}
+}
+function resizeImage(file,cb){
+  if(!file||file.type.indexOf('image/')!==0){cb(null);return}
+  var fr=new FileReader();
+  fr.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=240;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,240,240);cb(c.toDataURL('image/jpeg',0.82))};im.onerror=function(){cb(null)};im.src=fr.result};
+  fr.onerror=function(){cb(null)};fr.readAsDataURL(file);
+}
+function renderPhotoPrev(){$('#photoPrev').innerHTML=photoDraft?'<img alt="" src="'+photoDraft+'">':'+';$('#photoClear').hidden=!photoDraft}
+$('#f-photo').addEventListener('change',function(){
+  var f=this.files[0];this.value='';if(!f)return;
+  resizeImage(f,function(d){
+    if(!d){var m=$('#formMsg');m.className='msg err';m.textContent='That file could not be used as a photo. Choose a JPG or PNG image.';return}
+    photoDraft=d;renderPhotoPrev();$('#formMsg').textContent='';
+  });
+});
+$('#photoClear').addEventListener('click',function(){photoDraft='';renderPhotoPrev()});
+$('#d-photo').addEventListener('change',function(){
+  var f=this.files[0];this.value='';if(!f)return;
+  var m=state.members.filter(function(x){return x.id===detId})[0];if(!m)return;
+  resizeImage(f,function(d){if(!d)return;m.photo=d;save();fillDetails(m);renderMembers()});
+});
+$('#detClose').addEventListener('click',function(){$('#detDlg').close()});
+
+/* bulk message */
+function audOf(k){return state.members.filter(function(m){var s=status(m);return k==='all'||(k==='active'&&s!=='expired')||k===s})}
+function selIds(){return state.members.filter(function(m){return bulkSel[m.id]}).map(function(m){return m.id})}
+function updateSelCount(){var n=selIds().length;$('#selCount').textContent=n+(n===1?' member selected':' members selected');renderBulkPrev()}
+function renderBulkList(){
+  var list=state.members.slice().sort(function(a,b){return a.name.localeCompare(b.name)});
+  $('#bulkList').innerHTML=list.length?list.map(function(m){return '<label class="pk"><input type="checkbox" data-pick="'+m.id+'"'+(bulkSel[m.id]?' checked':'')+'><span class="grow">'+esc(m.name)+'</span>'+pillFor(m)+'</label>'}).join(''):'<p class="empty" style="padding:12px">No members yet.</p>';
+  updateSelCount();
+}
+function renderBulkPrev(){
+  var t=$('#b-msg').value;
+  if(!t.trim()){$('#bulkPrev').textContent='Type a message to see a preview.';return}
+  var ids=selIds(),m=state.members.filter(function(x){return x.id===ids[0]})[0]||{name:'Arjun Reddy',phone:'9876543210',plan:'',planName:plan('').name,expiry:iso(new Date(today().getTime()+7*864e5))};
+  $('#bulkPrev').textContent='Preview for '+m.name.split(' ')[0]+': '+decodeURIComponent(waLink(m,t).split('text=')[1]);
+}
+function renderBulkRun(){
+  var box=$('#bulkRun');
+  if(!bulkQ.length){box.hidden=true;return}
+  box.hidden=false;
+  var total=bulkQ.length;
+  while(bulkI<total&&!state.members.some(function(x){return x.id===bulkQ[bulkI]}))bulkI++;
+  $('#runCount').textContent=Math.min(bulkI+1,total)+' of '+total;
+  $('#runBar').style.width=Math.round(bulkI/total*100)+'%';
+  if(bulkI>=total){
+    $('#runCount').textContent=total+' of '+total;$('#runBar').style.width='100%';
+    $('#runBody').innerHTML='<p style="margin:0 0 12px"><strong>All done.</strong> You went through every selected member.</p><button class="btn ghost sm" type="button" data-run="stop">Close</button>';
+    return;
+  }
+  var m=state.members.filter(function(x){return x.id===bulkQ[bulkI]})[0];
+  $('#runBody').innerHTML='<div style="font-weight:600;font-size:18px">'+esc(m.name)+'</div><div class="sub">'+esc(m.phone)+'</div><div class="acts" style="margin-top:14px"><a class="btn wa bulk-link" href="'+waLink(m,$('#b-msg').value)+'" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn ghost" type="button" data-run="skip">Skip</button><button class="btn ghost" type="button" data-run="stop">Stop</button></div><p class="help" style="margin:12px 0 0">After you press send in WhatsApp, come back here. The next member appears automatically.</p>';
+}
+$('#bulkList').addEventListener('change',function(e){var k=e.target.dataset.pick;if(!k)return;if(e.target.checked)bulkSel[k]=true;else delete bulkSel[k];updateSelCount()});
+$('#b-msg').addEventListener('input',function(){state.bulkMsg=this.value;save();renderBulkPrev()});
+$('#bulkStart').addEventListener('click',function(){
+  var err=$('#bulkErr'),ids=selIds();
+  if(!ids.length){err.textContent='Tick at least one member.';return}
+  if(!$('#b-msg').value.trim()){err.textContent='Write a message first.';$('#b-msg').focus();return}
+  err.textContent='';bulkQ=ids;bulkI=0;renderBulkRun();$('#bulkRun').scrollIntoView({block:'nearest'});
+});
+
+/* add member */
+$('#f-plan').addEventListener('change',function(){$('#f-paid').value=plan(this.value).price;renderAddPrev()});
+$('#f-start').addEventListener('change',renderAddPrev);
+$('#addForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var name=$('#f-name').value.trim(),phone=$('#f-phone').value.trim(),digits=phone.replace(/\D/g,''),start=$('#f-start').value,msg=$('#formMsg');
+  msg.className='msg err';
+  if(!name){msg.textContent='Enter the member\'s name.';$('#f-name').focus();return}
+  if(digits.length<10){msg.textContent='Enter a WhatsApp number with at least 10 digits.';$('#f-phone').focus();return}
+  if(!start){msg.textContent='Choose a start date.';return}
+  var p=plan($('#f-plan').value);
+  var extra=allFields().filter(function(f){return state.fields.on.indexOf(f.id)>-1&&String(extraDraft[f.id]||'').trim()}).map(function(f){return {label:f.label,value:String(extraDraft[f.id]).trim()}});
+  state.members.push({id:newId(),name:name,phone:phone,plan:p.id,planName:p.name,months:p.months,start:start,expiry:expiryOf(start,p.months),paid:Number($('#f-paid').value)||0,pays:(Number($('#f-paid').value)>0?[{d:start,a:Number($('#f-paid').value),mode:'Cash'}]:[]),notes:[],reminded:{},extra:extra,photo:photoDraft});
+  save();
+  msg.className='msg';msg.innerHTML=esc(name)+' added. '+esc(p.name)+' plan ends '+fmt(expiryOf(start,p.months))+'. <a href="#members">View members</a>';
+  $('#f-name').value='';$('#f-phone').value='';extraDraft={};photoDraft='';renderPhotoPrev();renderExtras();$('#f-name').focus();
+  renderAll();
+});
+
+/* clicks */
+document.addEventListener('click',function(e){
+  var a=e.target.closest('a.wa-link');
+  if(a){var m=state.members.filter(function(x){return x.id===a.dataset.id})[0];if(m){m.reminded=m.reminded||{};m.reminded[m.expiry]=iso(today());save();setTimeout(renderAll,400)}return}
+  var bl=e.target.closest('a.bulk-link');
+  if(bl){setTimeout(function(){bulkI++;renderBulkRun()},400);return}
+  var ru=e.target.closest('[data-run]');
+  if(ru){if(ru.dataset.run==='skip'){bulkI++}else{bulkQ=[];bulkI=0}renderBulkRun();return}
+  var dt=e.target.closest('[data-det]');
+  if(dt){openDetails(dt.dataset.det);return}
+  var gt=e.target.closest('[data-g]');
+  if(gt){gymFilter=gt.dataset.g;renderAdmin();return}
+  var au=e.target.closest('[data-aud]');
+  if(au){bulkSel={};audOf(au.dataset.aud).forEach(function(m){bulkSel[m.id]=true});renderBulkList();return}
+  var t=e.target.closest('.tab');
+  if(t){filter=t.dataset.f;document.querySelectorAll('.tab').forEach(function(b){b.setAttribute('aria-pressed',b===t?'true':'false')});renderMembers();return}
+  var r=e.target.closest('[data-renew]');
+  if(r){openRenew(r.dataset.renew);return}
+  var d=e.target.closest('[data-del]');
+  if(d){
+    if(d.dataset.armed){state.members=state.members.filter(function(x){return x.id!==d.dataset.del});save();renderAll()}
+    else{d.dataset.armed='1';d.textContent='Sure?';setTimeout(function(){if(d.isConnected){delete d.dataset.armed;d.textContent='Remove'}},3000)}
+  }
+});
+$('#q').addEventListener('input',renderMembers);
+
+
+/* renew */
+function renewStart(m){var t=today(),e=parse(m.expiry);e.setDate(e.getDate()+1);return iso(e>t?e:t)}
+function renewPrev(){
+  var m=state.members.filter(function(x){return x.id===renewId})[0];if(!m)return;
+  var p=plan($('#r-plan').value);$('#renewPrev').innerHTML='New plan runs '+fmt(renewStart(m))+' to <strong>'+fmt(expiryOf(renewStart(m),p.months))+'</strong>.';
+}
+function openRenew(id){
+  var m=state.members.filter(function(x){return x.id===id})[0];if(!m)return;renewId=id;
+  $('#renewWho').textContent=m.name+', current plan ends '+fmt(m.expiry)+'.';
+  $('#r-plan').value=m.plan;if(!$('#r-plan').value)$('#r-plan').selectedIndex=0;$('#r-paid').value=plan($('#r-plan').value).price;renewPrev();
+  try{$('#renewDlg').showModal()}catch(e){$('#renewDlg').setAttribute('open','')}
+}
+$('#r-plan').addEventListener('change',function(){$('#r-paid').value=plan(this.value).price;renewPrev()});
+$('#renewCancel').addEventListener('click',function(){$('#renewDlg').close()});
+$('#renewForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var m=state.members.filter(function(x){return x.id===renewId})[0];if(!m)return;
+  var p=plan($('#r-plan').value),s=renewStart(m);
+  m.plan=p.id;m.planName=p.name;m.months=p.months;m.start=s;m.expiry=expiryOf(s,p.months);m.paid=Number($('#r-paid').value)||0;m.reminded={};if(m.paid>0)logPay(m,m.paid,'Cash');
+  save();$('#renewDlg').close();renderAll();
+});
+
+/* plans */
+$('#addPlan').addEventListener('click',function(){
+  var name=$('#p-name').value.trim(),months=parseInt($('#p-months').value,10),price=Number($('#p-price').value),msg=$('#planMsg');
+  msg.className='msg err';
+  if(!name){msg.textContent='Enter a plan name.';$('#p-name').focus();return}
+  if(!(months>=1&&months<=60)){msg.textContent='Duration must be between 1 and 60 months.';$('#p-months').focus();return}
+  if(!(price>=0)||$('#p-price').value===''){msg.textContent='Enter the price in rupees.';$('#p-price').focus();return}
+  state.plans.push({id:'p'+Date.now(),name:name,months:months,price:price});save();
+  msg.className='msg';msg.textContent=name+' plan added.';
+  $('#p-name').value='';$('#p-months').value='';$('#p-price').value='';
+  refreshPlans();
+});
+$('#planList').addEventListener('click',function(e){
+  var b=e.target.closest('[data-delplan]');if(!b||state.plans.length<2)return;
+  var p=state.plans.filter(function(x){return x.id===b.dataset.delplan})[0];
+  state.plans=state.plans.filter(function(x){return x.id!==b.dataset.delplan});save();
+  var msg=$('#planMsg');msg.className='msg';msg.textContent=(p?p.name:'Plan')+' removed. Existing members keep their plan.';
+  refreshPlans();
+});
+
+/* message settings */
+['gym','cc','tpl'].forEach(function(k){
+  $('#s-'+k).addEventListener('input',function(){state.settings[k]=this.value;save();renderReminders();renderMembers();renderTplPrev()});
+});
+$('#tplReset').addEventListener('click',function(){state.settings.tpl=DEF_TPL;$('#s-tpl').value=DEF_TPL;save();renderReminders();renderMembers();renderTplPrev()});
+
+
+/* PDF invoice (jsPDF loads from cdnjs on first use) */
+var PDFJS='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+function loadPdf(ok,bad){if(window.jspdf)return ok();var sc=document.createElement('script');sc.src=PDFJS;sc.onload=ok;sc.onerror=bad;document.head.appendChild(sc)}
+function logoInfo(cb){var l=state.profile.logo;if(!l){cb(null);return}var im=new Image();im.onload=function(){cb({d:l,w:im.naturalWidth||1,h:im.naturalHeight||1})};im.onerror=function(){cb(null)};im.src=l}
+function invoice(m,i){
+  var pay=(m.pays||[])[i];if(!pay)return;
+  toast('Preparing invoice...');
+  loadPdf(function(){logoInfo(function(lg){
+    var D=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),L=20,R=190,y=18,P=state.profile,pl=planOf(m);
+    var num='INV-'+pay.d.replace(/-/g,'')+'-'+String(m.id).slice(-4).toUpperCase()+'-'+(i+1),amt='Rs '+Number(pay.a).toLocaleString('en-IN');
+    D.setFillColor(18,22,28);D.rect(0,0,210,7,'F');D.setFillColor(169,123,56);D.rect(0,7,210,1.2,'F');
+    if(lg){var r=Math.min(50/lg.w,22/lg.h),w=lg.w*r,h=lg.h*r;try{D.addImage(lg.d,lg.d.indexOf('image/png')>-1?'PNG':'JPEG',L,y,w,h)}catch(e){}y+=h+5}else y+=4;
+    D.setTextColor(20,24,31);D.setFont('helvetica','bold');D.setFontSize(16);D.text(P.name||'Gym',L,y);y+=6;
+    D.setFont('helvetica','normal');D.setFontSize(9);D.setTextColor(93,101,114);
+    [P.address,P.city,P.phone?'Phone: '+P.phone:''].filter(Boolean).forEach(function(t){D.splitTextToSize(t,85).forEach(function(ln){D.text(ln,L,y);y+=4.5})});
+    D.setFont('helvetica','bold');D.setFontSize(24);D.setTextColor(169,123,56);D.text('INVOICE',R,26,{align:'right'});
+    D.setFont('helvetica','normal');D.setFontSize(10);D.setTextColor(20,24,31);D.text(num,R,34,{align:'right'});D.text('Date: '+fmt(pay.d),R,40,{align:'right'});
+    y=Math.max(y,58)+6;D.setDrawColor(223,226,232);D.line(L,y,R,y);y+=8;
+    D.setFontSize(9);D.setTextColor(93,101,114);D.text('BILLED TO',L,y);y+=6;
+    D.setFontSize(12);D.setFont('helvetica','bold');D.setTextColor(20,24,31);D.text(m.name,L,y);y+=5.5;
+    D.setFont('helvetica','normal');D.setFontSize(10);D.setTextColor(93,101,114);if(m.phone){D.text(String(m.phone),L,y);y+=5}
+    y+=8;D.setFillColor(244,245,247);D.rect(L,y,R-L,9,'F');
+    D.setFontSize(9);D.setFont('helvetica','bold');D.setTextColor(93,101,114);D.text('DESCRIPTION',L+3,y+6);D.text('AMOUNT',R-3,y+6,{align:'right'});y+=17;
+    D.setFont('helvetica','normal');D.setFontSize(11);D.setTextColor(20,24,31);D.text(pl.name+' membership',L+3,y);D.text(amt,R-3,y,{align:'right'});y+=5.5;
+    D.setFontSize(9);D.setTextColor(93,101,114);D.text('Membership period: '+fmt(m.start)+' to '+fmt(m.expiry),L+3,y);y+=8;
+    D.line(L,y,R,y);y+=9;
+    D.setFont('helvetica','bold');D.setFontSize(12);D.setTextColor(20,24,31);D.text('Total paid',R-60,y);D.text(amt,R-3,y,{align:'right'});y+=7;
+    D.setFont('helvetica','normal');D.setFontSize(10);D.setTextColor(93,101,114);D.text('Paid by '+pay.mode+' on '+fmt(pay.d),R-3,y,{align:'right'});
+    D.setFontSize(9);D.text('Thank you for training with '+(P.name||'us')+'. This is a computer-generated invoice.',105,280,{align:'center'});
+    D.save('invoice-'+slug(m.name)+'-'+pay.d+'.pdf');toast('Invoice downloaded.');
+  })},function(){toast('Could not load the PDF tool. Check your internet connection and try again.')});
+}
+
+/* reports, birthdays, export */
+function renderReports(){
+  var t=today(),keys=[],sums={},mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  for(var i=5;i>=0;i--){var d=new Date(t.getFullYear(),t.getMonth()-i,1),k=d.getFullYear()+'-'+pad(d.getMonth()+1);keys.push([k,mon[d.getMonth()]]);sums[k]=0}
+  state.members.forEach(function(m){(m.pays||[]).forEach(function(p){var k=p.d.slice(0,7);if(k in sums)sums[k]+=p.a})});
+  var mx=Math.max.apply(null,keys.map(function(x){return sums[x[0]]}))||1,cur=sums[keys[5][0]];
+  $('#revTotal').textContent='This month: ₹'+cur.toLocaleString('en-IN')+' collected. Based on recorded payments.';
+  $('#revBars').innerHTML=keys.map(function(x){var v=sums[x[0]];return '<div class="rv"><b>'+(v?'₹'+(v>=1000?Math.round(v/100)/10+'k':v):'')+'</b><div class="rvb" style="height:'+Math.round(v/mx*100)*0.8+'%"></div><span>'+x[1]+'</span></div>'}).join('');
+  var b=state.members.filter(function(m){var x=(m.extra||[]).filter(function(e){return /birth/i.test(e.label)&&DATE_RE.test(e.value)})[0];if(!x)return false;var p=x.value.split('-').map(Number),n=new Date(t.getFullYear(),p[1]-1,p[2]),df=Math.round((n-t)/864e5);m._bd=df;return df>=0&&df<=7}).sort(function(a,c){return a._bd-c._bd});
+  $('#dashBday').innerHTML=b.length?b.map(function(m){return '<div class="li"><div class="grow"><div class="nm">'+esc(m.name)+'</div><div class="sub">'+whenText(m._bd)+'</div></div><a class="btn wa sm" target="_blank" rel="noopener" href="'+waLink(m,'Happy birthday {name}! Wishing you a great year ahead. - {gym}')+'">Wish</a></div>'}).join(''):'<p class="empty">No birthdays in the next 7 days. Turn on Date of birth in Add member.</p>';
+}
+$('#planF').addEventListener('change',renderMembers);
+$('#csvBtn').addEventListener('click',function(){
+  var c=function(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  var rows=[['Name','Phone','Plan','Start','Expiry','Status','Total paid']].concat(curList.map(function(m){return [m.name,m.phone,planOf(m).name,m.start,m.expiry,status(m),(m.pays||[]).reduce(function(s,p){return s+p.a},0)]}));
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(function(r){return r.map(c).join(',')}).join('\n')],{type:'text/csv'}));
+  a.download='members-'+iso(today())+'.csv';document.body.appendChild(a);a.click();a.remove();
+});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
+
+/* gym profile: logo and details */
+function fitLogo(file,cb){
+  if(!file||file.type.indexOf('image/')!==0){cb(null);return}
+  var fr=new FileReader();
+  fr.onload=function(){var im=new Image();im.onload=function(){
+    var w=im.naturalWidth||256,h=im.naturalHeight||256,k=Math.min(1,256/Math.max(w,h)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+    var x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);
+    var d=c.toDataURL('image/png');
+    if(d.length>150000){x.globalCompositeOperation='destination-over';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);d=c.toDataURL('image/jpeg',0.85)}
+    cb(d.length<250000?d:null)};
+    im.onerror=function(){cb(null)};im.src=fr.result};
+  fr.onerror=function(){cb(null)};fr.readAsDataURL(file);
+}
+function renderProfile(){
+  var p=state.profile;
+  ['name','city','phone','address'].forEach(function(k){var el=$('#pf-'+k);if(document.activeElement!==el)el.value=p[k]||''});
+  $('#logoPrev').innerHTML=p.logo?'<img alt="Gym logo" src="'+p.logo+'">':'No logo yet';
+  $('#logoClear').hidden=!p.logo;
+}
+['name','city','phone','address'].forEach(function(k){
+  $('#pf-'+k).addEventListener('input',function(){
+    var v=this.value.trim();
+    if(k==='name'){
+      if(!v)return;
+      if(state.settings.gym===state.profile.name){state.settings.gym=v.slice(0,80);$('#s-gym').value=state.settings.gym}
+    }
+    state.profile[k]=v;save();renderMembers();renderReminders();renderTplPrev();
+  });
+});
+$('#p-logo').addEventListener('change',function(){
+  var f=this.files&&this.files[0],m=$('#logoMsg');this.value='';
+  fitLogo(f,function(d){
+    if(!d){m.className='msg err';m.textContent='Could not use that file. Choose a PNG, JPG or WebP image.';return}
+    state.profile.logo=d;save();renderProfile();m.className='msg';m.textContent='Logo saved.';
+  });
+});
+$('#logoClear').addEventListener('click',function(){state.profile.logo='';save();renderProfile();var m=$('#logoMsg');m.className='msg';m.textContent='Logo removed.'});
+
+/* ================= multi-gym: config, session, backends ================= */
+var FBCFG=window.JRJ_FIREBASE||null;
+var LIVE=!!(FBCFG&&FBCFG.apiKey&&String(FBCFG.apiKey).indexOf('YOUR_')!==0);
+var ADMINS=(window.JRJ_ADMINS||[]).map(function(e){return String(e).toLowerCase()});
+var DEMO_ADMIN='admin@stryve.demo';
+var session={user:null,isAdmin:false,gymId:null,gym:null};
+var mode='',curHash='',unsubs=[],adminGyms=[],gymFilter='pending',gymQuery='';
+var countAsked={},syncT=null,lastGymJson='',lastMem={},pendingRestore=null,restoreTarget=null,toastT=null,BE=null;
+var STATUSES=['pending','approved','rejected','suspended'];
+var OWNER_NAV=[['dashboard','Home','home'],['members','Members','users'],['add-member','Add','plus'],['reminders','Reminders','bell','Remind'],['bulk','Bulk','send'],['plans','Setup','card']];
+var ADMIN_NAV=[['admin-gyms','Gyms','shield'],['admin-backup','Backup','save']];
+ICONS.shield='<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>';
+ICONS.save='<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>';
+
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function toast(msg){var t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},4500)}
+function fail(e){console.error(e);toast('Could not save: '+((e&&(e.code||e.message))||'unknown error'))}
+function newId(){return 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+
+/* ---- saving the current gym (debounced, only changed records are written) ---- */
+function gymPayload(){var p=state.profile||{};return {name:p.name||'Gym',city:p.city||'',phone:p.phone||'',address:p.address||'',logo:p.logo||'',plans:state.plans,fields:state.fields,settings:state.settings,bulkMsg:state.bulkMsg}}
+function save(){clearTimeout(syncT);syncT=setTimeout(sync,250)}
+function sync(){
+  if(!BE||!session.gymId||!session.gym||session.gym.status!=='approved')return;
+  var gid=session.gymId,gj=JSON.stringify(gymPayload());
+  if(gj!==lastGymJson){lastGymJson=gj;BE.updateGym(gid,JSON.parse(gj)).catch(fail)}
+  var seen={};
+  state.members.forEach(function(m){seen[m.id]=1;var j=JSON.stringify(m);if(lastMem[m.id]!==j){lastMem[m.id]=j;BE.setMember(gid,clone(m)).catch(fail)}});
+  Object.keys(lastMem).forEach(function(id){if(!seen[id]){delete lastMem[id];BE.delMember(gid,id).catch(fail)}});
+}
+
+/* ---- backup file format ---- */
+function str(v,n){return String(v==null?'':v).slice(0,n||200)}
+var DATE_RE=/^\d{4}-\d{2}-\d{2}$/;
+function cleanMember(m){
+  if(!m||typeof m!=='object')return null;
+  var id=str(m.id,60).replace(/[\/\s]/g,''),name=str(m.name,100).trim();
+  if(!id||!name||!DATE_RE.test(m.start)||!DATE_RE.test(m.expiry))return null;
+  var r={id:id,name:name,phone:str(m.phone,30),plan:str(m.plan,40),planName:str(m.planName,60),months:Math.max(1,parseInt(m.months,10)||1),start:m.start,expiry:m.expiry,paid:Number(m.paid)||0,reminded:{},extra:[],photo:''};
+  if(m.reminded&&typeof m.reminded==='object')Object.keys(m.reminded).slice(0,60).forEach(function(k){if(DATE_RE.test(k)&&DATE_RE.test(m.reminded[k]))r.reminded[k]=m.reminded[k]});
+  if(Array.isArray(m.extra))m.extra.slice(0,40).forEach(function(x){if(x&&x.label)r.extra.push({label:str(x.label,80),value:str(x.value,200)})});
+  if(typeof m.photo==='string'&&m.photo.indexOf('data:image/')===0&&m.photo.length<200000)r.photo=m.photo;
+  r.pays=[];if(Array.isArray(m.pays))m.pays.slice(0,300).forEach(function(p){if(p&&DATE_RE.test(p.d)&&Number(p.a)>=0)r.pays.push({d:p.d,a:Number(p.a),mode:str(p.mode,20)})});
+  r.notes=[];if(Array.isArray(m.notes))m.notes.slice(0,200).forEach(function(n){if(n&&DATE_RE.test(n.d)&&n.t)r.notes.push({d:n.d,t:str(n.t,300)})});
+  if(m.sample)r.sample=true;
+  return r;
+}
+function cleanLogo(v){return (typeof v==='string'&&v.indexOf('data:image/')===0&&v.length<250000)?v:''}
+function cleanGym(g,id){
+  g=g||{};
+  var plans=(Array.isArray(g.plans)?g.plans:[]).map(function(p){return p&&p.id&&p.name?{id:str(p.id,40).replace(/[\/\s]/g,''),name:str(p.name,60),months:Math.max(1,Math.min(60,parseInt(p.months,10)||1)),price:Math.max(0,Number(p.price)||0)}:null}).filter(Boolean).slice(0,40);
+  if(!plans.length)plans=copyPlans();
+  var f=(g.fields&&Array.isArray(g.fields.on))?g.fields:defaultFields();
+  var fields={v:2,on:f.on.map(function(x){return str(x,40)}).slice(0,80),custom:(Array.isArray(f.custom)?f.custom:[]).filter(function(c){return c&&c.id&&c.label}).map(function(c){return {id:str(c.id,40),label:str(c.label,80)}}).slice(0,40)};
+  var s=g.settings||{};
+  var settings={gym:str(s.gym||g.name||'Gym',80),cc:str(s.cc||'91',6),tpl:str(s.tpl||DEF_TPL,1000)};
+  return {name:str(g.name||settings.gym,80)||'Gym',ownerUid:str(g.ownerUid||id,128),ownerEmail:str(g.ownerEmail,200),ownerName:str(g.ownerName,120),status:STATUSES.indexOf(g.status)>-1?g.status:'approved',createdAt:str(g.createdAt||new Date().toISOString(),40),city:str(g.city,80),phone:str(g.phone,30),address:str(g.address,200),logo:cleanLogo(g.logo),plans:plans,fields:fields,settings:settings,bulkMsg:str(g.bulkMsg||DEF_BULK,1000)};
+}
+function contentOf(g){return {name:g.name,city:g.city,phone:g.phone,address:g.address,logo:g.logo,plans:g.plans,fields:g.fields,settings:g.settings,bulkMsg:g.bulkMsg}}
+function normBundle(b){return {id:b.id,gym:cleanGym(b.gym,b.id),members:(b.members||[]).map(cleanMember).filter(Boolean)}}
+function wrapBundle(gyms){return {type:'jrj-gym-backup',version:1,exportedAt:new Date().toISOString(),gyms:gyms}}
+function parseBundle(text){
+  var o;try{o=JSON.parse(text)}catch(e){throw new Error('That is not a valid backup file.')}
+  if(!o||o.type!=='jrj-gym-backup'||!Array.isArray(o.gyms)||!o.gyms.length)throw new Error('This file is not a Stryve Gym Management backup.');
+  var skipped=0;
+  var gyms=o.gyms.map(function(g){
+    var id=str(g&&g.id,128).replace(/[\/\s]/g,'');
+    if(!id||!g.gym)throw new Error('The backup contains a gym without an id.');
+    var ms=[];(Array.isArray(g.members)?g.members:[]).forEach(function(m){var c=cleanMember(m);if(c)ms.push(c);else skipped++});
+    return {id:id,gym:cleanGym(g.gym,id),members:ms};
+  });
+  return {exportedAt:str(o.exportedAt,40),gyms:gyms,skipped:skipped};
+}
+
+/* ---- demo backend (browser only, used when no Firebase config is present) ---- */
+var DEMO_KEY='jrj-demo-v2',DEMO_USER_KEY='jrj-demo-user',ddb=null,dl=[];
+var DEMO_USERS={admin:{uid:'demo-admin',email:DEMO_ADMIN,name:'Admin'},owner:{uid:'demo-owner',email:'owner@stryve.demo',name:'Gym owner'},newowner:{uid:'demo-new',email:'newowner@stryve.demo',name:'New gym owner'}};
+function dsave(){try{localStorage.setItem(DEMO_KEY,JSON.stringify(ddb))}catch(e){}}
+function dnotify(){setTimeout(function(){dl.slice().forEach(function(f){f()})},0)}
+function dseed(){
+  var t=today();
+  function mk(name,phone,pid,off){var p=plan(pid),st=new Date(t);st.setDate(st.getDate()+off);var s=iso(st);return {id:'s'+phone.slice(-4),name:name,phone:phone,plan:pid,planName:p.name,months:p.months,start:s,expiry:expiryOf(s,p.months),paid:p.price,reminded:{},extra:[],photo:'',sample:true}}
+  function gym(uid,email,name,status,city,days){var d=new Date(t);d.setDate(d.getDate()-days);return {gym:{name:name,ownerUid:uid,ownerEmail:email,ownerName:name+' owner',status:status,createdAt:iso(d)+'T09:00:00.000Z',city:city,phone:'',plans:copyPlans(),fields:defaultFields(),settings:{gym:name,cc:'91',tpl:DEF_TPL},bulkMsg:DEF_BULK},members:{}}}
+  var g1=gym('demo-owner','owner@stryve.demo','Stryve Gym','approved','Hyderabad',60);
+  [mk('Arjun Reddy','9876501234','1m',-24),mk('Meera Nair','9845012345','3m',-85),mk('Kiran Rao','9900123456','1m',-45),mk('Divya Shah','9811122233','12m',-100)].forEach(function(m){g1.members[m.id]=m});
+  try{var old=JSON.parse(localStorage.getItem('jrj-gym-v1'));if(old&&old.members&&old.members.length){g1.members={};old.members.forEach(function(m){if(m&&m.id)g1.members[m.id]=m});if(old.plans&&old.plans.length)g1.gym.plans=old.plans;if(old.fields)g1.gym.fields=old.fields;if(old.settings)g1.gym.settings=old.settings;if(typeof old.bulkMsg==='string')g1.gym.bulkMsg=old.bulkMsg}}catch(e){}
+  return {gyms:{'demo-owner':g1,'demo-g2':gym('demo-g2','iron@stryve.demo','Iron Temple Fitness','pending','Pune',2),'demo-g3':gym('demo-g3','pulse@stryve.demo','Pulse Studio','pending','Chennai',1)}};
+}
+function dlist(g){return Object.keys(g.members).map(function(k){return clone(g.members[k])})}
+function dwatch(f){dl.push(f);f();return function(){dl=dl.filter(function(x){return x!==f})}}
+var DEMO={
+  onUser:null,
+  init:function(){try{ddb=JSON.parse(localStorage.getItem(DEMO_KEY))}catch(e){ddb=null}if(!ddb||!ddb.gyms){ddb=dseed();dsave()}else{var og=ddb.gyms['demo-owner'];if(og&&og.gym&&og.gym.name==='JRJ Gym'){og.gym.name='Stryve Gym';og.gym.ownerEmail='owner@stryve.demo';if(og.gym.settings&&og.gym.settings.gym==='JRJ Gym')og.gym.settings.gym='Stryve Gym';dsave()}}var u=null;try{u=JSON.parse(localStorage.getItem(DEMO_USER_KEY))}catch(e){}DEMO.onUser(u)},
+  signIn:function(role){var u=DEMO_USERS[role];if(!u)return;try{localStorage.setItem(DEMO_USER_KEY,JSON.stringify(u))}catch(e){}DEMO.onUser(u)},
+  signOut:function(){try{localStorage.removeItem(DEMO_USER_KEY)}catch(e){}DEMO.onUser(null);return Promise.resolve()},
+  watchGym:function(uid,cb){return dwatch(function(){var g=ddb.gyms[uid];cb(g?Object.assign({id:uid},clone(g.gym)):null)})},
+  watchMembers:function(gid,cb){return dwatch(function(){var g=ddb.gyms[gid];cb(g?dlist(g):[])})},
+  watchAllGyms:function(cb){return dwatch(function(){cb(Object.keys(ddb.gyms).map(function(id){return Object.assign({id:id},clone(ddb.gyms[id].gym))}))})},
+  registerGym:function(uid,data){ddb.gyms[uid]={gym:clone(data),members:{}};dsave();dnotify();return Promise.resolve()},
+  updateGym:function(id,data){var g=ddb.gyms[id];if(!g)return Promise.reject(new Error('Gym not found'));Object.assign(g.gym,clone(data));dsave();dnotify();return Promise.resolve()},
+  setGymStatus:function(id,s){ddb.gyms[id].gym.status=s;dsave();dnotify();return Promise.resolve()},
+  setMember:function(gid,m){ddb.gyms[gid].members[m.id]=clone(m);dsave();dnotify();return Promise.resolve()},
+  delMember:function(gid,id){delete ddb.gyms[gid].members[id];dsave();dnotify();return Promise.resolve()},
+  countMembers:function(gid){var g=ddb.gyms[gid];return Promise.resolve(g?Object.keys(g.members).length:0)},
+  getBundle:function(gid){var g=ddb.gyms[gid];return Promise.resolve(normBundle({id:gid,gym:clone(g.gym),members:dlist(g)}))},
+  getAllBundles:function(){return Promise.resolve(Object.keys(ddb.gyms).map(function(id){return normBundle({id:id,gym:clone(ddb.gyms[id].gym),members:dlist(ddb.gyms[id])})}))},
+  applyBundle:function(gid,b){
+    var g=ddb.gyms[gid];
+    if(!g){g=ddb.gyms[gid]={gym:clone(b.gym),members:{}}}else{Object.assign(g.gym,clone(contentOf(b.gym)))}
+    g.members={};b.members.forEach(function(m){g.members[m.id]=clone(m)});
+    dsave();dnotify();return Promise.resolve();
+  }
+};
+
+/* ---- Firebase backend (Google sign-in + Firestore) ---- */
+var FBX=null;
+var FB={
+  onUser:null,
+  init:function(){
+    var base='https://www.gstatic.com/firebasejs/10.14.1/';
+    return Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]).then(function(r){
+      var app=r[0].initializeApp(FBCFG);
+      FBX={A:r[1],F:r[2],auth:r[1].getAuth(app),db:r[2].getFirestore(app)};
+      FBX.A.onAuthStateChanged(FBX.auth,function(u){FB.onUser(u?{uid:u.uid,email:u.email||'',name:u.displayName||u.email||'',photo:u.photoURL||''}:null)});
+    });
+  },
+  signIn:function(){
+    var p=new FBX.A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+    return FBX.A.signInWithPopup(FBX.auth,p).catch(function(e){
+      var c=e&&e.code;
+      if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment')return FBX.A.signInWithRedirect(FBX.auth,p);
+      if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
+      throw e;
+    });
+  },
+  signOut:function(){return FBX.A.signOut(FBX.auth)},
+  mem:function(d){return Object.assign({},d.data(),{id:d.id})},
+  watchGym:function(uid,cb){var F=FBX.F;return F.onSnapshot(F.doc(FBX.db,'gyms',uid),function(s){cb(s.exists()?Object.assign({},s.data(),{id:s.id}):null)},function(e){cb(null,e)})},
+  watchMembers:function(gid,cb){var F=FBX.F;return F.onSnapshot(F.collection(FBX.db,'gyms',gid,'members'),function(s){cb(s.docs.map(FB.mem))},fail)},
+  watchAllGyms:function(cb){var F=FBX.F;return F.onSnapshot(F.collection(FBX.db,'gyms'),function(s){cb(s.docs.map(FB.mem))},function(e){cb([],e)})},
+  registerGym:function(uid,data){var F=FBX.F;return F.setDoc(F.doc(FBX.db,'gyms',uid),data)},
+  updateGym:function(id,data){var F=FBX.F;return F.updateDoc(F.doc(FBX.db,'gyms',id),data)},
+  setGymStatus:function(id,s){var F=FBX.F;return F.updateDoc(F.doc(FBX.db,'gyms',id),{status:s,statusAt:new Date().toISOString()})},
+  setMember:function(gid,m){var F=FBX.F;return F.setDoc(F.doc(FBX.db,'gyms',gid,'members',m.id),m)},
+  delMember:function(gid,id){var F=FBX.F;return F.deleteDoc(F.doc(FBX.db,'gyms',gid,'members',id))},
+  countMembers:function(gid){var F=FBX.F;return F.getCountFromServer(F.collection(FBX.db,'gyms',gid,'members')).then(function(s){return s.data().count})},
+  getBundle:function(gid){
+    var F=FBX.F;
+    return F.getDoc(F.doc(FBX.db,'gyms',gid)).then(function(s){
+      return F.getDocs(F.collection(FBX.db,'gyms',gid,'members')).then(function(ms){return normBundle({id:gid,gym:s.data()||{},members:ms.docs.map(FB.mem)})});
+    });
+  },
+  getAllBundles:function(){var F=FBX.F;return F.getDocs(F.collection(FBX.db,'gyms')).then(function(s){return Promise.all(s.docs.map(function(d){return FB.getBundle(d.id)}))})},
+  applyBundle:function(gid,b){
+    var F=FBX.F,db=FBX.db,ref=F.doc(db,'gyms',gid);
+    return F.getDoc(ref).then(function(s){return s.exists()?F.updateDoc(ref,contentOf(b.gym)):F.setDoc(ref,b.gym)}).then(function(){
+      return F.getDocs(F.collection(db,'gyms',gid,'members'));
+    }).then(function(cur){
+      var keep={},ops=[];b.members.forEach(function(m){keep[m.id]=1});
+      cur.forEach(function(d){if(!keep[d.id])ops.push({del:d.ref})});
+      b.members.forEach(function(m){ops.push({ref:F.doc(db,'gyms',gid,'members',m.id),data:m})});
+      var chain=Promise.resolve();
+      for(var i=0;i<ops.length;i+=400){(function(part){chain=chain.then(function(){var batch=F.writeBatch(db);part.forEach(function(o){if(o.del)batch.delete(o.del);else batch.set(o.ref,o.data)});return batch.commit()})})(ops.slice(i,i+400))}
+      return chain;
+    });
+  }
+};
+
+/* ================= navigation ================= */
+function routeList(){return mode==='admin'?['admin-gyms','admin-backup']:['dashboard','members','add-member','reminders','bulk','profile','plans','message-setup','backup']}
+function renderNav(cur){
+  if(!mode)return;
+  var group=cur;if(mode==='owner'&&(cur==='message-setup'||cur==='backup'||cur==='profile'))group='plans';
+  var due=mode==='owner'?state.members.filter(isDue).length:0;
+  var pend=adminGyms.filter(function(g){return g.status==='pending'}).length;
+  $('#nav').innerHTML=NAV.map(function(n){
+    var b=n[0]==='reminders'?due:(n[0]==='admin-gyms'?pend:0);
+    return '<a href="#'+n[0]+'"'+(n[0]===group?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[n[2]]+'</svg><span class="t"><span class="full">'+n[1]+'</span><span class="short">'+(n[3]||n[1])+'</span></span>'+((n[0]==='reminders'||n[0]==='admin-gyms')?'<span class="badge"'+(b?'':' hidden')+'>'+b+'</span>':'')+'</a>';
+  }).join('');
+}
+function route(){
+  if(!mode)return;
+  var h=(location.hash||'').replace('#',''),ok=routeList();
+  if(ok.indexOf(h)<0)h=ok[0];
+  curHash=h;
+  document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.id==='v-'+h)});
+  document.querySelectorAll('.subnav a').forEach(function(a){if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  renderNav(h);
+}
+window.addEventListener('hashchange',function(){route();window.scrollTo(0,0)});
+
+/* ================= gate screens ================= */
+function logoHtml(){return '<div class="logo"><svg class="db" viewBox="0 0 100 40" aria-hidden="true"><g fill="currentColor"><rect x="15" y="3" width="9" height="34" rx="3"/><rect x="76" y="3" width="9" height="34" rx="3"/><rect x="6" y="10" width="7" height="20" rx="2.5" opacity=".7"/><rect x="87" y="10" width="7" height="20" rx="2.5" opacity=".7"/><rect x="0" y="15" width="4" height="10" rx="2" opacity=".45"/><rect x="96" y="15" width="4" height="10" rx="2" opacity=".45"/><rect x="24" y="18" width="10" height="4"/><rect x="66" y="18" width="10" height="4"/></g><g fill="none" stroke="currentColor" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"><path d="M46 15C45 12.5 42.500 11.500 40 11.500C36.500 11.500 33.500 13 33.500 16C33.500 19 36.500 19.800 40 20.500C43.500 21.200 46.500 22 46.500 25C46.500 28 43.500 29.500 40 29.500C37 29.500 34 28.500 33 25.500"/><path d="M67 11.500H55.500V29.500M55.500 20.300H65"/></g></svg><span>Stryve Gym<small>Management</small></span></div>'}
+function gate(html){mode='';$('#gate').innerHTML='<div class="gate-card">'+logoHtml()+html+'</div>';$('#gate').hidden=false;$('.app').hidden=true}
+function signOutBtn(){return '<button class="btn ghost sm" id="g-out" type="button" style="margin-top:16px">Sign out</button>'}
+function gateSignIn(msg){
+  var h='<h1>Sign in</h1><p>Sign in with your Gmail account to manage your gym.</p>';
+  if(LIVE){h+='<button class="btn gbtn" id="g-signin" type="button">Continue with Google</button>'}
+  else{h+='<div class="demo-note">Demo mode: everything stays in this browser. Add your Firebase settings to turn on real Gmail sign-in. Pick a role to try the app.</div><div class="demo-btns"><button class="btn gbtn" type="button" data-demo="admin">Admin (approves gyms)</button><button class="btn ghost gbtn" type="button" data-demo="owner">Gym owner (approved gym)</button><button class="btn ghost gbtn" type="button" data-demo="newowner">New gym owner (no gym yet)</button></div>'}
+  if(msg)h+='<p class="msg err">'+esc(msg)+'</p>';
+  gate(h);
+}
+function gateRegister(){
+  var u=session.user;
+  gate('<h1>Register your gym</h1><p>Signed in as '+esc(u.email)+'. The admin has to approve your gym before you can use it.</p><form id="regForm" novalidate><div class="fld"><label for="r-gym">Gym name</label><input id="r-gym" autocomplete="off"></div><div class="fld"><label for="r-city">City or place</label><input id="r-city" autocomplete="off"></div><div class="fld"><label for="r-phone">Phone</label><input id="r-phone" inputmode="tel" autocomplete="off"></div><button class="btn" type="submit">Send request</button><p class="msg err" id="regMsg" role="status"></p></form>'+signOutBtn());
+}
+function gateStatus(g){
+  var t={pending:['Waiting for approval',esc(g.name)+' has been sent to the admin. You get access as soon as it is approved. This page updates by itself.'],rejected:['Request not approved','The admin did not approve '+esc(g.name)+'. Contact the admin if you think this is a mistake.'],suspended:['Gym suspended',esc(g.name)+' is suspended. Contact the admin to get it switched back on.']}[g.status]||['Not available','This gym is not available.'];
+  gate('<h1>'+t[0]+'</h1><p>'+t[1]+'</p>'+signOutBtn());
+}
+function gateError(e){
+  var denied=e&&e.code==='permission-denied';
+  gate('<h1>Could not load</h1><p>'+(denied?'Firestore refused access. Check that firestore.rules is deployed and the admin email matches.':'Something went wrong while loading. Check your connection and try again.')+'</p><p class="sub">'+esc((e&&(e.code||e.message))||'')+'</p>'+signOutBtn());
+}
+function showApp(){
+  if(!$('#gate').hidden||$('.app').hidden){$('#gate').hidden=true;$('.app').hidden=false}
+  NAV=mode==='admin'?ADMIN_NAV:OWNER_NAV;
+  var u=session.user;
+  $('#brandTxt').innerHTML=mode==='admin'?'Stryve Gym<small>Management</small>':esc(session.gym.name||'Gym');
+  var lg=mode==='owner'?cleanLogo(session.gym.logo):'',bi=$('#brandImg');
+  if(lg)bi.src=lg;bi.hidden=!lg;$('#brand .db').style.display=lg?'none':'';
+  document.title=mode==='admin'?'Stryve Gym Management · Admin':(session.gym.name||'Gym');
+  $('#acctName').innerHTML=(mode==='admin'?'<strong>Admin panel</strong>':'<strong>'+esc(session.gym.name)+'</strong>')+'<span class="mail"> · '+esc(u.email)+'</span>'+(LIVE?'':' <span class="pill p-warn">Demo</span>');
+  route();
+}
+
+/* ================= session flow ================= */
+function resetData(){
+  clearTimeout(syncT);
+  state.members=[];state.plans=copyPlans();state.fields=defaultFields();state.bulkMsg=DEF_BULK;state.settings={gym:'Gym',cc:'91',tpl:DEF_TPL};state.profile={name:'Gym',city:'',phone:'',address:'',logo:''};
+  lastGymJson='';lastMem={};bulkSel={};bulkQ=[];bulkI=0;extraDraft={};photoDraft='';
+  session.gymId=null;session.gym=null;adminGyms=[];countAsked={};mode='';
+}
+function stopWatching(){unsubs.forEach(function(f){try{f()}catch(e){}});unsubs=[]}
+function onUser(u){
+  stopWatching();resetData();session.user=u;
+  if(!u){session.isAdmin=false;gateSignIn();return}
+  session.isAdmin=LIVE?ADMINS.indexOf(String(u.email).toLowerCase())>-1:u.email===DEMO_ADMIN;
+  gate('<p>Loading…</p>');
+  if(session.isAdmin)startAdmin();else startOwner();
+}
+function startAdmin(){
+  unsubs.push(BE.watchAllGyms(function(list,err){
+    if(err){gateError(err);return}
+    adminGyms=list.sort(function(a,b){return String(b.createdAt).localeCompare(String(a.createdAt))});
+    mode='admin';showApp();renderAdmin();
+  }));
+}
+function normFields(f){
+  f=(f&&Array.isArray(f.on))?f:defaultFields();
+  if(!Array.isArray(f.custom))f.custom=[];
+  if(f.v!==2){['dob','gender','height','weight','address','city','pincode'].forEach(function(k){if(f.on.indexOf(k)<0)f.on.push(k)});f.v=2}
+  return f;
+}
+function applyGym(g){
+  state.profile={name:str(g.name,80)||'Gym',city:str(g.city,80),phone:str(g.phone,30),address:str(g.address,200),logo:cleanLogo(g.logo)};
+  state.plans=(Array.isArray(g.plans)&&g.plans.length)?g.plans:copyPlans();
+  state.fields=normFields(g.fields);
+  state.bulkMsg=typeof g.bulkMsg==='string'?g.bulkMsg:DEF_BULK;
+  state.settings=Object.assign({gym:g.name,cc:'91',tpl:DEF_TPL},g.settings||{});
+  lastGymJson=JSON.stringify(gymPayload());
+  var a=$('#f-plan').value;renderPlans($('#f-plan'));renderPlans($('#r-plan'));
+  if(a)$('#f-plan').value=a;if(!$('#f-plan').value)$('#f-plan').selectedIndex=0;
+  if($('#f-paid').value==='')$('#f-paid').value=plan($('#f-plan').value).price;
+  renderFieldCfg();renderExtras();
+  ['gym','cc','tpl'].forEach(function(k){var el=$('#s-'+k);if(document.activeElement!==el)el.value=state.settings[k]||''});
+  if(document.activeElement!==$('#b-msg'))$('#b-msg').value=state.bulkMsg;
+  renderProfile();
+}
+function applyMembers(list){
+  list.forEach(function(m){if(!m.reminded)m.reminded={};if(!Array.isArray(m.extra))m.extra=[];if(typeof m.photo!=='string')m.photo='';if(!Array.isArray(m.pays))m.pays=(m.paid>0&&m.start)?[{d:m.start,a:m.paid,mode:'Cash'}]:[];if(!Array.isArray(m.notes))m.notes=[]});
+  state.members=list;lastMem={};list.forEach(function(m){lastMem[m.id]=JSON.stringify(m)});
+}
+function startOwner(){
+  var membersOn=false;
+  unsubs.push(BE.watchGym(session.user.uid,function(g,err){
+    if(err){gateError(err);return}
+    session.gym=g;session.gymId=g?g.id:null;
+    if(!g){gateRegister();return}
+    if(g.status!=='approved'){gateStatus(g);return}
+    mode='owner';applyGym(g);
+    if(!membersOn){
+      membersOn=true;
+      unsubs.push(BE.watchMembers(g.id,function(list){applyMembers(list);mode='owner';showApp();renderAll()}));
+    }else{showApp();renderAll()}
+  }));
+}
+
+/* gate events */
+$('#gate').addEventListener('click',function(e){
+  var d=e.target.closest('[data-demo]');
+  if(d){DEMO.signIn(d.dataset.demo);return}
+  if(e.target.closest('#g-signin')){BE.signIn().catch(function(err){gateSignIn('Sign-in failed: '+((err&&err.code)||(err&&err.message)||'unknown error'))});return}
+  if(e.target.closest('#g-out'))BE.signOut();
+});
+$('#gate').addEventListener('submit',function(e){
+  if(e.target.id!=='regForm')return;
+  e.preventDefault();
+  var name=$('#r-gym').value.trim(),msg=$('#regMsg');
+  if(!name){msg.textContent='Enter your gym\'s name.';$('#r-gym').focus();return}
+  var u=session.user;
+  var data=cleanGym({name:name,ownerUid:u.uid,ownerEmail:u.email,ownerName:u.name,status:'pending',createdAt:new Date().toISOString(),city:$('#r-city').value.trim(),phone:$('#r-phone').value.trim(),settings:{gym:name,cc:'91',tpl:DEF_TPL}},u.uid);
+  data.status='pending';data.ownerUid=u.uid;data.ownerEmail=u.email;
+  BE.registerGym(u.uid,data).catch(function(err){msg.textContent='Could not send the request: '+((err&&err.code)||(err&&err.message)||'unknown error')});
+});
+$('#signOut').addEventListener('click',function(){BE.signOut()});
+
+/* ================= admin: gyms ================= */
+function statusPill(s){return '<span class="pill '+(s==='approved'?'p-ok':s==='pending'?'p-warn':'p-bad')+'">'+s.charAt(0).toUpperCase()+s.slice(1)+'</span>'}
+function gymButtons(g){
+  var b=function(a,l,c){return '<button class="btn '+(c||'ghost')+' sm" type="button" data-gact="'+a+'" data-gid="'+esc(g.id)+'">'+l+'</button>'};
+  if(g.status==='pending')return b('approve','Approve','')+b('reject','Reject');
+  if(g.status==='approved')return b('suspend','Suspend')+b('backup','Backup')+b('restore','Restore');
+  if(g.status==='suspended')return b('reactivate','Reactivate','')+b('backup','Backup')+b('restore','Restore');
+  return b('approve','Approve','');
+}
+function renderAdmin(){
+  var c={pending:0,approved:0,other:0};
+  adminGyms.forEach(function(g){if(g.status==='pending')c.pending++;else if(g.status==='approved')c.approved++;else c.other++});
+  $('#ag-pending').textContent=c.pending;$('#ag-approved').textContent=c.approved;$('#ag-other').textContent=c.other;$('#ag-all').textContent=adminGyms.length;
+  document.querySelectorAll('#gTabs .tab').forEach(function(t){t.setAttribute('aria-pressed',t.dataset.g===gymFilter?'true':'false')});
+  var q=gymQuery.toLowerCase();
+  var list=adminGyms.filter(function(g){
+    if(gymFilter==='pending'&&g.status!=='pending')return false;
+    if(gymFilter==='approved'&&g.status!=='approved')return false;
+    if(gymFilter==='other'&&(g.status==='pending'||g.status==='approved'))return false;
+    return !q||String(g.name).toLowerCase().indexOf(q)>-1||String(g.ownerEmail).toLowerCase().indexOf(q)>-1;
+  });
+  $('#noGyms').hidden=list.length>0;
+  $('#noGyms').textContent=gymFilter==='pending'&&!q?'No gyms are waiting for approval.':'No gyms match.';
+  $('#gymCards').innerHTML=list.map(function(g){
+    var cls=g.status==='approved'?'p-ok':g.status==='pending'?'p-warn':'p-bad';
+    return '<article class="mc st-'+cls.slice(2)+'"><div class="mc-band"><span>Gym</span><span>'+esc(g.status)+'</span></div><div class="mc-body"><div class="mc-top"><div class="av '+cls+'" aria-hidden="true">'+esc(String(g.name).charAt(0).toUpperCase())+'</div><div class="grow"><div class="nm">'+esc(g.name)+'</div><div class="sub">'+esc(g.ownerEmail)+'</div></div>'+statusPill(g.status)+'</div>'
+      +'<div class="mc-meta"><span>'+esc(g.city||'No city given')+'</span><span class="sub">Requested '+(g.createdAt?fmt(String(g.createdAt).slice(0,10)):'')+'</span></div>'
+      +'<div class="mc-meta"><span class="sub" data-count="'+esc(g.id)+'">'+(g.status==='pending'||g.status==='rejected'?'':'Members: …')+'</span></div>'
+      +'<div class="acts">'+gymButtons(g)+'</div></div></article>';
+  }).join('');
+  adminGyms.forEach(function(g){
+    if(g.status==='pending'||g.status==='rejected')return;
+    BE.countMembers(g.id).then(function(n){var el=document.querySelector('[data-count="'+g.id+'"]');if(el)el.textContent='Members: '+n}).catch(function(){});
+  });
+  renderNav(curHash);
+}
+$('#gq').addEventListener('input',function(){gymQuery=this.value.trim();renderAdmin()});
+$('#gymCards').addEventListener('click',function(e){
+  var b=e.target.closest('[data-gact]');if(!b)return;
+  var id=b.dataset.gid,a=b.dataset.gact,g=adminGyms.filter(function(x){return x.id===id})[0];if(!g)return;
+  if((a==='suspend'||a==='reject')&&!b.dataset.armed){b.dataset.armed='1';b.textContent='Sure?';setTimeout(function(){if(b.isConnected){delete b.dataset.armed;b.textContent=a==='suspend'?'Suspend':'Reject'}},3000);return}
+  var setS=function(s,msg){BE.setGymStatus(id,s).then(function(){toast(msg)}).catch(fail)};
+  if(a==='approve')setS('approved',g.name+' approved. The owner can sign in now.');
+  else if(a==='reactivate')setS('approved',g.name+' is active again.');
+  else if(a==='reject')setS('rejected',g.name+' rejected.');
+  else if(a==='suspend')setS('suspended',g.name+' suspended.');
+  else if(a==='backup')BE.getBundle(id).then(function(bd){downloadJson('stryve-backup-'+slug(g.name)+'-'+stamp()+'.json',wrapBundle([bd]));toast('Backup of '+g.name+' created ('+bd.members.length+' members).')}).catch(fail);
+  else if(a==='restore'){restoreTarget={scope:'gym',gymId:id,gymName:g.name};$('#g-file').click()}
+});
+
+/* ================= backup and restore ================= */
+function stamp(){return iso(today())}
+function slug(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'gym'}
+function downloadJson(name,obj){
+  var blob=new Blob([JSON.stringify(obj,null,1)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},3000);
+}
+function copyBundle(obj,done){
+  var txt=JSON.stringify(obj);
+  try{navigator.clipboard.writeText(txt).then(function(){toast(done)},function(){toast('Copy was blocked here. Use Download instead.')})}catch(e){toast('Copy was blocked here. Use Download instead.')}
+}
+function markBackup(key){try{localStorage.setItem('jrj-lastbackup-'+key,new Date().toISOString())}catch(e){}showLastBackup()}
+function showLastBackup(){
+  var k=mode==='admin'?'all':session.gymId,v=null;try{v=localStorage.getItem('jrj-lastbackup-'+k)}catch(e){}
+  var t=v?'Last backup from this device: '+new Date(v).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'No backup made from this device yet.';
+  $('#lastBk').textContent=t;$('#aLast').textContent=t;
+  $('#bkNote').textContent=LIVE?'':'In this preview downloads may be blocked. Use Copy backup instead.';
+}
+function ownerBackup(copy){
+  BE.getBundle(session.gymId).then(function(b){
+    var obj=wrapBundle([b]);markBackup(session.gymId);
+    if(copy)copyBundle(obj,'Backup copied. Paste it into a safe note or file.');
+    else{downloadJson('stryve-backup-'+slug(session.gym.name)+'-'+stamp()+'.json',obj);toast('Backup created with '+b.members.length+' members.')}
+  }).catch(fail);
+}
+function adminBackup(copy){
+  BE.getAllBundles().then(function(list){
+    var obj=wrapBundle(list),n=list.reduce(function(a,g){return a+g.members.length},0);markBackup('all');
+    if(copy)copyBundle(obj,'Backup of all gyms copied.');
+    else{downloadJson('stryve-backup-all-gyms-'+stamp()+'.json',obj);toast('Backup created: '+list.length+' gyms, '+n+' members.')}
+  }).catch(fail);
+}
+function readFileText(input,cb){
+  var f=input.files[0];input.value='';if(!f)return;
+  if(f.size>30*1024*1024){toast('That file is too large to be a gym backup.');return}
+  var fr=new FileReader();fr.onload=function(){cb(String(fr.result))};fr.onerror=function(){toast('Could not read that file.')};fr.readAsText(f);
+}
+function reviewRestore(text,target){
+  var b;try{b=parseBundle(text)}catch(e){toast(e.message);return}
+  var g=null,lines=[],when=b.exportedAt?' made on '+new Date(b.exportedAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'';
+  if(target.scope==='own'){
+    if(b.gyms.length!==1){toast('This file holds '+b.gyms.length+' gyms. Only the admin can restore it.');return}
+    g=b.gyms[0];
+    lines.push('Your current '+state.members.length+' members, plans and messages will be replaced with '+g.members.length+' members from this backup'+when+'.');
+  }else if(target.scope==='gym'){
+    g=b.gyms.length===1?b.gyms[0]:b.gyms.filter(function(x){return x.id===target.gymId})[0];
+    if(!g){toast('This backup does not contain '+target.gymName+'.');return}
+    lines.push('All members, plans and messages of '+target.gymName+' will be replaced with '+g.members.length+' members from this backup'+when+'.');
+  }else{
+    lines.push(b.gyms.length+(b.gyms.length===1?' gym':' gyms')+' with '+b.gyms.reduce(function(a,x){return a+x.members.length},0)+' members will be restored'+when+'. Each gym\'s current members, plans and messages are replaced. Gyms that no longer exist are created again. Approval status of existing gyms is not changed.');
+  }
+  if(b.skipped)lines.push(b.skipped+' unusable member records in the file will be skipped.');
+  lines.push('This cannot be undone. Back up the current data first if you are not sure.');
+  pendingRestore={bundle:b,target:target,gym:g};
+  $('#rsBody').innerHTML=lines.map(function(l){return '<p style="margin:0 0 10px">'+esc(l)+'</p>'}).join('');
+  try{$('#rsDlg').showModal()}catch(e){$('#rsDlg').setAttribute('open','')}
+}
+function doRestore(){
+  var p=pendingRestore;if(!p)return;
+  var go=$('#rsGo');go.disabled=true;go.textContent='Restoring…';
+  var jobs=p.target.scope==='own'?[[session.gymId,p.gym]]:p.target.scope==='gym'?[[p.target.gymId,p.gym]]:p.bundle.gyms.map(function(g){return [g.id,g]});
+  jobs.reduce(function(chain,j){return chain.then(function(){return BE.applyBundle(j[0],j[1])})},Promise.resolve()).then(function(){
+    $('#rsDlg').close();pendingRestore=null;toast('Restore finished.');
+  }).catch(fail).then(function(){go.disabled=false;go.textContent='Replace data'});
+}
+$('#rsGo').addEventListener('click',doRestore);
+$('#rsCancel').addEventListener('click',function(){pendingRestore=null;$('#rsDlg').close()});
+$('#rsFirst').addEventListener('click',function(){
+  var p=pendingRestore;if(!p)return;
+  if(p.target.scope==='own')ownerBackup(false);
+  else if(p.target.scope==='gym')BE.getBundle(p.target.gymId).then(function(b){downloadJson('stryve-backup-'+slug(p.target.gymName)+'-'+stamp()+'.json',wrapBundle([b]));toast('Backup downloaded.')}).catch(fail);
+  else adminBackup(false);
+});
+$('#o-dl').addEventListener('click',function(){ownerBackup(false)});
+$('#o-copy').addEventListener('click',function(){ownerBackup(true)});
+$('#o-file').addEventListener('change',function(){readFileText(this,function(t){reviewRestore(t,{scope:'own'})})});
+$('#o-paste-go').addEventListener('click',function(){var t=$('#o-paste').value.trim();if(!t){toast('Paste the backup text first.');return}reviewRestore(t,{scope:'own'})});
+$('#a-dl').addEventListener('click',function(){adminBackup(false)});
+$('#a-copy').addEventListener('click',function(){adminBackup(true)});
+$('#a-file').addEventListener('change',function(){readFileText(this,function(t){reviewRestore(t,{scope:'all'})})});
+$('#a-paste-go').addEventListener('click',function(){var t=$('#a-paste').value.trim();if(!t){toast('Paste the backup text first.');return}reviewRestore(t,{scope:'all'})});
+$('#g-file').addEventListener('change',function(){var t=restoreTarget;readFileText(this,function(x){if(t)reviewRestore(x,t)})});
+document.addEventListener('click',function(e){if(e.target.closest('a[href="#backup"],a[href="#admin-backup"]'))setTimeout(showLastBackup,0)});
+
+/* ================= theme ================= */
+function curTheme(){var a=document.documentElement.getAttribute('data-theme');if(a)return a;return (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
+function updThemeBtn(){$('#themeBtn').textContent=curTheme()==='dark'?'Light mode':'Dark mode'}
+$('#themeBtn').addEventListener('click',function(){
+  var n=curTheme()==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',n);
+  try{localStorage.setItem('jrj-theme',n)}catch(e){}
+  updThemeBtn();
+});
+try{var savedTheme=localStorage.getItem('jrj-theme');if(savedTheme)document.documentElement.setAttribute('data-theme',savedTheme)}catch(e){}
+updThemeBtn();
+
+/* ================= start ================= */
+function start(){
+  $('#f-start').value=iso(today());
+  gate('<p>Loading…</p>');
+  if(LIVE){
+    BE=FB;FB.onUser=onUser;
+    FB.init().catch(function(e){gate('<h1>Could not start</h1><p>Firebase could not be loaded. Check firebase-config.js and your connection.</p><p class="sub">'+esc((e&&e.message)||e)+'</p>')});
+  }else{BE=DEMO;DEMO.onUser=onUser;DEMO.init()}
+}
+start();
+
+})();
+</script>
+</body>
+</html>
