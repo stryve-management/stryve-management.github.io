@@ -9,6 +9,9 @@ Sign-in is Google (Gmail). Data lives in Firestore. Only the admin can approve a
 - Owners and the admin can back up and restore data (JSON file). The admin can also back up or restore all gyms, or one gym.
 - Each gym is one document at `gyms/{ownerUid}` with a `members` subcollection. Security rules keep every owner inside their own gym.
 
+## Version
+The version shows on the sign-in screen and at the bottom of every page. To change it, edit `APP_VERSION` near the top of the script in `index.html`.
+
 ## Files
 All files sit in one folder (no `public` folder): `index.html`, `firebase-config.js`, `manifest.webmanifest`, `sw.js`, `icon.svg`, `logo.svg`, `firestore.rules`, `firebase.json`. `firebase.json` serves this folder and keeps `firestore.rules`, `README.md` and `firebase.json` itself off the website.
 

@@ -6,7 +6,7 @@ service cloud.firestore {
     function isAdmin() {
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() in ['nihalsidheek7@gmail.com'];
+        && request.auth.token.email.lower() in ['your-admin-email@gmail.com'];
     }
 
     // A gym document id is the owner's Firebase user id.
@@ -24,7 +24,7 @@ service cloud.firestore {
       // A new gym can only be requested as 'pending', for yourself.
       allow create: if isAdmin() || (
         isOwner(gymId)
-        && request.resource.data.keys().hasOnly(['name','ownerUid','ownerEmail','ownerName','status','createdAt','city','phone','address','logo','plans','fields','settings','bulkMsg'])
+        && request.resource.data.keys().hasOnly(['name','ownerUid','ownerEmail','ownerName','status','createdAt','city','phone','address','rules','logo','plans','fields','settings','bulkMsg'])
         && request.resource.data.status == 'pending'
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.ownerEmail == request.auth.token.email
@@ -37,7 +37,7 @@ service cloud.firestore {
       allow update: if isAdmin() || (
         isOwner(gymId)
         && resource.data.status == 'approved'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','city','phone','address','logo','plans','fields','settings','bulkMsg'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','city','phone','address','rules','logo','plans','fields','settings','bulkMsg'])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 80
