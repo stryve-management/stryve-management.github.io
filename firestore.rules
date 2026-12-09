@@ -18,6 +18,18 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/gyms/$(gymId)).data.status;
     }
 
+    match /invoices/{invId} {
+      // Anyone with the long random link can open one invoice. Nobody can list them.
+      allow get: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['gid','gym','name','pdf','createdAt'])
+        && request.resource.data.gid == request.auth.uid
+        && gymStatus(request.auth.uid) == 'approved'
+        && request.resource.data.pdf is string
+        && request.resource.data.pdf.size() < 700000;
+      allow delete: if isAdmin() || (request.auth != null && resource.data.gid == request.auth.uid);
+    }
+
     match /gyms/{gymId} {
       allow read: if isAdmin() || isOwner(gymId);
 

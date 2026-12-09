@@ -199,6 +199,9 @@ dialog::backdrop{background:rgba(10,13,17,.62);backdrop-filter:blur(3px)}
 .planGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:24px;align-items:start}
 
 .ver{font:500 12px var(--body);color:var(--mute);text-align:center;letter-spacing:.04em;margin:32px 0 0}
+.pay{flex-wrap:wrap;align-items:flex-start;row-gap:10px}
+.pay .grow{flex:1 1 100%}
+.pay .acts{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}
 /* gym profile and logo */
 .brand-img{height:36px;max-width:150px;width:auto;object-fit:contain;background:#fff;border-radius:8px;padding:3px;flex:none}
 .logoBox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
@@ -680,7 +683,7 @@ function fillDetails(m){
   var h='<dl class="dl">'+rows.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>'}).join('')+'</dl>';
   loadPdf(function(){},function(){});
   var pays=m.pays||[],notes=m.notes||[];
-  h+='<h4 class="dh">Payments</h4>'+(pays.length?pays.map(function(p,i){return '<div class="li"><div class="grow"><div class="nm">₹'+p.a+'</div><div class="sub">'+fmt(p.d)+' · '+esc(p.mode)+'</div></div><div class="acts"><button class="btn ghost sm" type="button" data-inv="'+i+'">Invoice PDF</button><button class="btn wa sm" type="button" data-sendinv="'+i+'">Send on WhatsApp</button><button class="btn ghost sm" type="button" data-rcpt="'+i+'">Receipt</button></div></div>'}).reverse().join(''):'<p class="empty">No payments recorded.</p>');
+  h+='<h4 class="dh">Payments</h4>'+(pays.length?pays.map(function(p,i){return '<div class="li pay"><div class="grow"><div class="nm">₹'+p.a+'</div><div class="sub">'+fmt(p.d)+' · '+esc(p.mode)+'</div></div><div class="acts"><button class="btn ghost sm" type="button" data-inv="'+i+'">Invoice PDF</button><button class="btn wa sm" type="button" data-sendinv="'+i+'">Send on WhatsApp</button><button class="btn ghost sm" type="button" data-rcpt="'+i+'">Receipt</button></div></div>'}).reverse().join(''):'<p class="empty">No payments recorded.</p>');
   h+='<div class="inl"><input id="pay-a" type="number" min="1" placeholder="Amount (₹)" aria-label="Amount"><select id="pay-mode" aria-label="Payment mode"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank</option></select><button class="btn sm" type="button" data-addpay="1">Record payment</button></div>';
   h+='<h4 class="dh">Pause membership</h4><p class="help">Adds the paused days to the end date.</p><div class="inl"><input id="fz-d" type="number" min="1" max="365" placeholder="Days" aria-label="Days to pause"><button class="btn ghost sm" type="button" data-freeze="1">Pause</button></div>';
   h+='<h4 class="dh">Notes</h4>'+(notes.length?notes.map(function(n){return '<div class="li"><div class="grow"><div class="sub">'+fmt(n.d)+'</div><div>'+esc(n.t)+'</div></div></div>'}).reverse().join(''):'<p class="empty">No notes yet.</p>');
@@ -906,16 +909,33 @@ function sendInvoice(m,i){
   if(!String(m.phone||'').replace(/\D/g,'')){toast('This member has no phone number.');return}
   var w=null;try{w=window.open('','_blank')}catch(e){}
   toast('Preparing invoice...');
+  function open(url){if(w)w.location.href=url;else window.open(url,'_blank','noopener')}
   buildInvoice(m,i,function(b,n){
-    var msg='Hi '+m.name.split(' ')[0]+', here is your invoice from '+state.settings.gym+'. Thank you!';
-    saveFile(n,b);
-    var url=waLink(m,msg.replace(/[{}]/g,''));
-    if(w)w.location.href=url;else window.open(url,'_blank','noopener');
-    toast('Invoice saved. In the chat tap the attach icon and choose it.');
+    var first=m.name.split(' ')[0],gym=state.settings.gym;
+    function textOnly(){saveFile(n,b);open(waLink(m,('Hi '+first+', here is your invoice from '+gym+'. Thank you!').replace(/[{}]/g,'')));toast('Invoice saved. In the chat tap the attach icon and choose it.')}
+    if(!(LIVE&&session&&session.user&&FB.setInvoice)){textOnly();return}
+    var rd=new FileReader();
+    rd.onload=function(){
+      var ia=new Uint8Array(24);crypto.getRandomValues(ia);
+      var id=Array.prototype.map.call(ia,function(x){return (x%36).toString(36)}).join('');
+      FB.setInvoice(id,{gid:session.user.uid,gym:state.profile.name||'',name:m.name,pdf:String(rd.result).split(',')[1],createdAt:Date.now()}).then(function(){
+        var link=location.origin+location.pathname+'?inv='+id;
+        open(waLink(m,'Hi '+first+', here is your invoice from '+gym+': '+link+' Thank you!'));
+        toast('Invoice link ready in WhatsApp. Press send.');
+      }).catch(function(){toast('Could not upload the invoice. Sending the message only.');textOnly()});
+    };
+    rd.readAsDataURL(b);
   },function(){if(w)w.close()});
 }
-
-$('#appVer').textContent=verTxt();
+function viewInvoice(id){
+  gate('<p>Loading invoice…</p>');
+  fetch('https://firestore.googleapis.com/v1/projects/'+FBCFG.projectId+'/databases/(default)/documents/invoices/'+id+'?key='+FBCFG.apiKey).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+    var f=d.fields||{},b64=f.pdf&&f.pdf.stringValue;if(!b64)throw 0;
+    var bin=atob(b64),u=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
+    var url=URL.createObjectURL(new Blob([u],{type:'application/pdf'})),nm=(f.gym&&f.gym.stringValue)||'your gym';
+    gate('<h1>Your invoice</h1><p>From '+esc(nm)+'.</p><a class="btn gbtn" href="'+url+'" download="invoice.pdf">Download PDF</a><a class="btn ghost gbtn" style="margin-top:10px" href="'+url+'" target="_blank" rel="noopener">Open PDF</a>');
+  }).catch(function(){gate('<h1>Invoice not found</h1><p>This link is not valid or the invoice was removed.</p>')});
+}
 
 /* reports, birthdays, export */
 function renderReports(){
@@ -1116,6 +1136,7 @@ var FB={
   watchMembers:function(gid,cb){var F=FBX.F;return F.onSnapshot(F.collection(FBX.db,'gyms',gid,'members'),function(s){cb(s.docs.map(FB.mem))},fail)},
   watchAllGyms:function(cb){var F=FBX.F;return F.onSnapshot(F.collection(FBX.db,'gyms'),function(s){cb(s.docs.map(FB.mem))},function(e){cb([],e)})},
   registerGym:function(uid,data){var F=FBX.F;return F.setDoc(F.doc(FBX.db,'gyms',uid),data)},
+  setInvoice:function(id,data){var F=FBX.F;return F.setDoc(F.doc(FBX.db,'invoices',id),data)},
   updateGym:function(id,data){var F=FBX.F;return F.updateDoc(F.doc(FBX.db,'gyms',id),data)},
   setGymStatus:function(id,s){var F=FBX.F;return F.updateDoc(F.doc(FBX.db,'gyms',id),{status:s,statusAt:new Date().toISOString()})},
   setMember:function(gid,m){var F=FBX.F;return F.setDoc(F.doc(FBX.db,'gyms',gid,'members',m.id),m)},
@@ -1434,6 +1455,8 @@ updThemeBtn();
 /* ================= start ================= */
 function start(){
   $('#f-start').value=iso(today());
+  var iv=/[?&]inv=([A-Za-z0-9]{20,64})/.exec(location.search);
+  if(LIVE&&iv){viewInvoice(iv[1]);return}
   gate('<p>Loading…</p>');
   if(LIVE){
     BE=FB;FB.onUser=onUser;
