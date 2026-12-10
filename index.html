@@ -263,6 +263,7 @@ dialog{max-height:90vh;overflow:auto}
     <input id="q" type="search" placeholder="Search name or number" aria-label="Search members">
     <select id="planF" aria-label="Filter by plan"><option value="">All plans</option></select>
     <button class="btn ghost sm" id="csvBtn" type="button">Export CSV</button>
+    <button class="btn ghost sm" id="pdfBtn" type="button">Export PDF</button>
     <div class="tabs" id="tabs">
       <button class="tab" type="button" data-f="all" aria-pressed="true">All</button>
       <button class="tab" type="button" data-f="active" aria-pressed="false">Active</button>
@@ -1007,6 +1008,58 @@ function viewInvoice(id){
   }).catch(function(){gate('<h1>Invoice not found</h1><p>This link is not valid or the invoice was removed.</p>')});
 }
 
+function exportMembersPdf(){
+  if(!curList.length){toast('No members to export.');return}
+  toast('Preparing PDF...');
+  loadPdf(function(){logoInfo(function(lg){
+    var D=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),L=20,R=190,P=state.profile,y=18,H=7;
+    var cols=[['#',8,'l'],['Name',44,'l'],['Phone',28,'l'],['Plan',28,'l'],['Ends',24,'l'],['Status',18,'l'],['Paid',20,'r']];
+    function fit(t,w){t=String(t==null?'':t);while(t.length>1&&D.getTextWidth(t)>w-2)t=t.slice(0,-1);return t}
+    function head(){
+      D.setFillColor(244,245,247);D.rect(L,y,R-L,H,'F');D.setFont('helvetica','bold');D.setFontSize(8.5);D.setTextColor(93,101,114);
+      var x=L;cols.forEach(function(c){D.text(c[0],c[2]==='r'?x+c[1]-1.5:x+1.5,y+4.8,{align:c[2]==='r'?'right':'left'});x+=c[1]});y+=H;
+    }
+    D.setFillColor(18,22,28);D.rect(0,0,210,7,'F');D.setFillColor(169,123,56);D.rect(0,7,210,1.2,'F');
+    var ty=18;
+    if(lg){var r=Math.min(40/lg.w,16/lg.h),w=lg.w*r,h=lg.h*r;try{D.addImage(lg.d,lg.d.indexOf('image/png')>-1?'PNG':'JPEG',L,ty,w,h)}catch(e){}}
+    D.setFont('helvetica','bold');D.setFontSize(18);D.setTextColor(20,24,31);D.text('Members',R,ty+6,{align:'right'});
+    D.setFont('helvetica','normal');D.setFontSize(9);D.setTextColor(93,101,114);
+    D.text((P.name||'Gym')+(P.city?', '+P.city:''),R,ty+12,{align:'right'});
+    D.text(curList.length+' members. '+fmt(iso(today())),R,ty+17,{align:'right'});
+    y=ty+(lg?Math.min(16,lg.h*Math.min(40/lg.w,16/lg.h)):0)+14;if(y<ty+24)y=ty+24;
+    var cnt={active:0,soon:0,expired:0},tot=0,mon=0,mk=iso(today()).slice(0,7);
+    curList.forEach(function(m){cnt[status(m)]++;(m.pays||[]).forEach(function(p){tot+=p.a;if(p.d.slice(0,7)===mk)mon+=p.a})});
+    var money=function(v){return 'Rs '+v.toLocaleString('en-IN')};
+    var tiles=[['Members listed',String(curList.length),[20,24,31]],['Active',String(cnt.active),[31,122,85]],['Ending in 7 days',String(cnt.soon),[154,100,16]],['Expired',String(cnt.expired),[178,58,50]],['Total received',money(tot),[20,24,31]],['Received this month',money(mon),[20,24,31]]];
+    var bw=(R-L-8)/3;
+    tiles.forEach(function(t,k){
+      var bx=L+(k%3)*(bw+4),by=y+Math.floor(k/3)*19;
+      D.setFillColor(244,245,247);D.rect(bx,by,bw,15,'F');D.setFillColor(169,123,56);D.rect(bx,by,bw,0.8,'F');
+      D.setFont('helvetica','normal');D.setFontSize(8);D.setTextColor(93,101,114);D.text(t[0],bx+3,by+5.5);
+      D.setFont('helvetica','bold');D.setFontSize(12);D.setTextColor(t[2][0],t[2][1],t[2][2]);D.text(t[1],bx+3,by+12);
+    });
+    y+=42;
+    D.setFont('helvetica','normal');D.setFontSize(8);D.setTextColor(93,101,114);D.text('Overview covers the members listed below. Amounts are the recorded payments.',L,y-2);y+=3;
+    head();
+    curList.forEach(function(m,i){
+      if(y>280){D.addPage();y=18;head()}
+      var st=status(m),x=L,paid=(m.pays||[]).reduce(function(s,p){return s+p.a},0);
+      if(i%2){D.setFillColor(250,250,251);D.rect(L,y,R-L,H,'F')}
+      D.setFont('helvetica','normal');D.setFontSize(8.5);D.setTextColor(20,24,31);
+      var cells=[String(i+1),m.name,String(m.phone||''),planOf(m).name,fmt(m.expiry),st==='expired'?'Expired':st==='soon'?'Ending soon':'Active','Rs '+paid.toLocaleString('en-IN')];
+      cols.forEach(function(c,k){
+        if(k===5)D.setTextColor.apply(D,st==='expired'?[178,58,50]:st==='soon'?[154,100,16]:[31,122,85]);else D.setTextColor(20,24,31);
+        D.text(fit(cells[k],c[1]),c[2]==='r'?x+c[1]-1.5:x+1.5,y+4.8,{align:c[2]==='r'?'right':'left'});x+=c[1];
+      });
+      y+=H;
+    });
+    var n=D.getNumberOfPages();
+    for(var p=1;p<=n;p++){D.setPage(p);D.setFontSize(8);D.setTextColor(93,101,114);D.text('Page '+p+' of '+n,105,290,{align:'center'})}
+    saveFile('members-'+iso(today())+'.pdf',D.output('blob'));toast('Members PDF ready.');
+  })},function(){toast('Could not load the PDF tool. Check your internet connection and try again.')});
+}
+$('#pdfBtn').addEventListener('click',exportMembersPdf);
+
 /* reports, birthdays, export */
 function renderReports(){
   var t=today(),keys=[],sums={},mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -1246,7 +1299,7 @@ window.addEventListener('hashchange',function(){route();window.scrollTo(0,0)});
 
 /* ================= gate screens ================= */
 function logoHtml(){return '<div class="logo"><svg class="db" viewBox="0 0 100 40" aria-hidden="true"><g fill="currentColor"><rect x="15" y="3" width="9" height="34" rx="3"/><rect x="76" y="3" width="9" height="34" rx="3"/><rect x="6" y="10" width="7" height="20" rx="2.5" opacity=".7"/><rect x="87" y="10" width="7" height="20" rx="2.5" opacity=".7"/><rect x="0" y="15" width="4" height="10" rx="2" opacity=".45"/><rect x="96" y="15" width="4" height="10" rx="2" opacity=".45"/><rect x="24" y="18" width="10" height="4"/><rect x="66" y="18" width="10" height="4"/></g><g fill="none" stroke="currentColor" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"><path d="M46 15C45 12.5 42.500 11.500 40 11.500C36.500 11.500 33.500 13 33.500 16C33.500 19 36.500 19.800 40 20.500C43.500 21.200 46.500 22 46.500 25C46.500 28 43.500 29.500 40 29.500C37 29.500 34 28.500 33 25.500"/><path d="M67 11.500H55.500V29.500M55.500 20.300H65"/></g></svg><span>Stryve Gym<small>Management</small></span></div>'}
-var APP_VERSION='1.1.3';
+var APP_VERSION='1.2.1';
 function verTxt(){return 'Version '+APP_VERSION}
 $('#appVer').textContent=verTxt();
 function gate(html){mode='';$('#gate').innerHTML='<div class="gate-card">'+logoHtml()+html+'<p class="ver">'+verTxt()+'</p></div>';$('#gate').hidden=false;$('.app').hidden=true}
