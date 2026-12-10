@@ -153,7 +153,7 @@ a.tile:hover{transform:translateY(-2px);box-shadow:0 1px 2px var(--sh),0 16px 30
 img.av{object-fit:cover}
 .av.p-ok{background:color-mix(in srgb,var(--c-ok) 18%,transparent);color:var(--ok)}.av.p-warn{background:color-mix(in srgb,var(--c-warn) 20%,transparent);color:var(--warn)}.av.p-bad{background:color-mix(in srgb,var(--c-bad) 16%,transparent);color:var(--bad)}
 .mc-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--mute)}
-.mc .acts{border-top:1px solid var(--line);padding-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mc .acts{border-top:1px solid var(--line);padding-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mc .acts .wa{grid-column:1/-1}
 .mc .btn.sm{padding:7px 6px}
 
@@ -206,6 +206,39 @@ dialog::backdrop{background:rgba(10,13,17,.62);backdrop-filter:blur(3px)}
 #cropCv{border-radius:10px;touch-action:none;cursor:grab;background:#e8eaee;max-width:100%}
 .tiles.sm{grid-template-columns:repeat(3,1fr)}.tiles.sm .n{font-size:32px}
 @media (max-width:760px){.tiles.sm{grid-template-columns:1fr 1fr}.tiles.sm .n{font-size:26px}}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.dng{color:var(--bad)}
+/* home redesign */
+.hero{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding:34px;border-radius:18px;color:#eceae5;background:radial-gradient(720px 340px at 92% -25%,rgba(209,164,92,.38),transparent 60%),linear-gradient(135deg,#12161c,#1d2531);box-shadow:0 22px 50px -26px rgba(10,13,17,.75);margin-bottom:8px}
+.hero::after{content:"";position:absolute;right:-50px;bottom:-60px;width:460px;height:184px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40'%3E%3Cg fill='%23d1a45c'%3E%3Crect x='15' y='3' width='9' height='34' rx='3'/%3E%3Crect x='76' y='3' width='9' height='34' rx='3'/%3E%3Crect x='6' y='10' width='7' height='20' rx='2.5'/%3E%3Crect x='87' y='10' width='7' height='20' rx='2.5'/%3E%3Crect x='24' y='18' width='52' height='4'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain;opacity:.07;pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero-hi{margin:0;font:700 12px var(--body);letter-spacing:.18em;text-transform:uppercase;color:#d1a45c}
+.hero h1{font-size:clamp(28px,4.6vw,44px);color:#fff;line-height:1.08;margin:6px 0 8px;overflow-wrap:anywhere}
+.hero-logo{height:46px;max-width:170px;object-fit:contain;display:block;margin:12px 0 2px}
+.hero-date{margin:0 0 22px;color:#9aa3b0;font-size:14px}
+.hero-acts{display:flex;gap:10px;flex-wrap:wrap}
+.hero .btn:not(.ghost-d){background:#d1a45c;border-color:#d1a45c;color:#14181f}
+.hero .ghost-d{background:rgba(255,255,255,.07);color:#eceae5;border-color:rgba(255,255,255,.2)}
+.hero .ghost-d:hover{background:rgba(255,255,255,.14);filter:none}
+.hero-r{text-align:right;padding:16px 20px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);min-width:200px;backdrop-filter:blur(4px)}
+.hero-k{font:600 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:#9aa3b0}
+.hero-n{font:800 clamp(30px,4vw,40px)/1.15 var(--disp);color:#fff;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:4px 0}
+.hero-d{font:600 13px var(--body);color:#d1a45c}
+.hero-d.up{color:#5fd6a3}.hero-d.down{color:#f08a80}
+@media (max-width:700px){.hero{padding:24px 20px;gap:18px}.hero-r{text-align:left;width:100%}}
+.sec{display:flex;align-items:center;gap:10px;font:700 15px var(--body);letter-spacing:.02em;margin:32px 0 14px;color:var(--ink)}
+.sec::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--accent)}
+.tile{border-top:1px solid var(--edge);display:flex;flex-direction:column;gap:2px;padding:18px 18px 16px;position:relative;overflow:hidden}
+.tile::after{content:"";position:absolute;right:-26px;top:-26px;width:96px;height:96px;border-radius:50%;background:var(--accent);opacity:.07;pointer-events:none}
+.tile .ti{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;margin-bottom:10px;background:var(--accent-soft);color:var(--accent)}
+.tile .ti svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile.t-ok,.tile.t-warn,.tile.t-bad{border-top-color:var(--edge)}
+.tile.t-ok .ti{background:color-mix(in srgb,var(--c-ok) 16%,transparent);color:var(--ok)}.tile.t-ok::after{background:var(--c-ok)}
+.tile.t-warn .ti{background:color-mix(in srgb,var(--c-warn) 18%,transparent);color:var(--warn)}.tile.t-warn::after{background:var(--c-warn)}
+.tile.t-bad .ti{background:color-mix(in srgb,var(--c-bad) 15%,transparent);color:var(--bad)}.tile.t-bad::after{background:var(--c-bad)}
+.rvb{background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 40%,transparent));opacity:.55;transition:opacity .15s}
+.rv:last-child .rvb,.rv:hover .rvb{opacity:1}
+.card h2{display:flex;align-items:center;gap:8px}
 /* gym profile and logo */
 .brand-img{height:36px;max-width:150px;width:auto;object-fit:contain;flex:none}
 .logoBox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
@@ -243,22 +276,33 @@ dialog{max-height:90vh;overflow:auto}
 
 <!-- HOME -->
 <section class="view" id="v-dashboard" aria-labelledby="h-dash">
-  <header class="vh"><div><h1 id="h-dash">Home</h1><p id="todayLine"></p></div><a class="btn" href="#add-member">Add member</a></header>
+  <section class="hero">
+    <div class="hero-l">
+      <p class="hero-hi" id="heroHi">Welcome back</p>
+      <img class="hero-logo" id="heroLogo" alt="" hidden>
+      <h1 id="h-dash"><span id="heroName">Your gym</span></h1>
+      <p class="hero-date" id="todayLine"></p>
+      <div class="hero-acts"><a class="btn" href="#add-member">Add member</a><a class="btn ghost-d" href="#reminders">Reminders</a><a class="btn ghost-d" href="#bulk">Bulk message</a></div>
+    </div>
+    <div class="hero-r"><div class="hero-k">Collected this month</div><div class="hero-n" id="heroMo">₹0</div><div class="hero-d" id="heroDelta"></div></div>
+  </section>
+  <h2 class="sec">Members</h2>
   <div class="tiles">
-    <a class="tile t-ok" href="#members"><div class="n" id="st-active">0</div><div class="l">Active members</div></a>
-    <a class="tile t-warn" href="#reminders"><div class="n" id="st-soon">0</div><div class="l">Ending in 7 days</div></a>
-    <a class="tile t-bad" href="#members"><div class="n" id="st-exp">0</div><div class="l">Expired</div></a>
-    <a class="tile" href="#members"><div class="n" id="st-all">0</div><div class="l">Total members</div></a>
+    <a class="tile t-ok" href="#members"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span><div class="n" id="st-active">0</div><div class="l">Active members</div></a>
+    <a class="tile t-warn" href="#reminders"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div class="n" id="st-soon">0</div><div class="l">Ending in 7 days</div></a>
+    <a class="tile t-bad" href="#members"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg></span><div class="n" id="st-exp">0</div><div class="l">Expired</div></a>
+    <a class="tile" href="#members"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><div class="n" id="st-all">0</div><div class="l">Total members</div></a>
   </div>
-  <h2 style="font-size:18px;margin:28px 0 12px">Today and upcoming</h2>
+  <h2 class="sec">Today and upcoming</h2>
   <div class="tiles sm">
-    <div class="tile t-ok"><div class="n" id="td-rec">0</div><div class="l">Received today</div></div>
-    <div class="tile"><div class="n" id="td-join">0</div><div class="l">Joined today</div></div>
-    <div class="tile t-warn"><div class="n" id="td-due">0</div><div class="l">Renewals due today</div></div>
-    <div class="tile"><div class="n" id="td-wk">0</div><div class="l">Expected this week</div></div>
-    <div class="tile"><div class="n" id="td-mo">0</div><div class="l">Expected this month</div></div>
-    <div class="tile t-bad"><div class="n" id="td-lost">0</div><div class="l">Expired in last 30 days</div></div>
+    <div class="tile t-ok"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h12M6 9h12M9 4c5 0 7 2 7 5s-2 5-7 5l7 6"/></svg></span><div class="n" id="td-rec">0</div><div class="l">Received today</div></div>
+    <div class="tile"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span><div class="n" id="td-join">0</div><div class="l">Joined today</div></div>
+    <div class="tile t-warn"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div class="n" id="td-due">0</div><div class="l">Renewals due today</div></div>
+    <div class="tile"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span><div class="n" id="td-wk">0</div><div class="l">Expected this week</div></div>
+    <div class="tile"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><div class="n" id="td-mo">0</div><div class="l">Expected this month</div></div>
+    <div class="tile t-bad"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M16 11h6"/></svg></span><div class="n" id="td-lost">0</div><div class="l">Expired in last 30 days</div></div>
   </div>
+  <h2 class="sec">Follow ups</h2>
   <div class="two">
     <section class="card"><h2>Ending soon</h2><div id="dashSoon"></div><a class="more" href="#reminders">Open reminders</a></section>
     <section class="card"><h2>Newest members</h2><div id="dashNew"></div><a class="more" href="#members">See all members</a></section>
@@ -533,11 +577,29 @@ dialog{max-height:90vh;overflow:auto}
   <div class="acts"><button class="btn" id="rsGo" type="button">Replace data</button><button class="btn ghost" id="rsFirst" type="button">Back up current data first</button><button class="btn ghost" id="rsCancel" type="button">Cancel</button></div>
 </dialog>
 
+<dialog id="editDlg" aria-labelledby="editTitle">
+  <h2 id="editTitle" style="font-size:22px;margin-bottom:14px">Edit membership</h2>
+  <div class="fld"><label for="e-name">Name</label><input id="e-name" maxlength="60" autocomplete="off"></div>
+  <div class="fld"><label for="e-phone">Phone</label><input id="e-phone" inputmode="tel" maxlength="20" autocomplete="off"></div>
+  <div class="fld"><label for="e-plan">Plan</label><select id="e-plan"></select></div>
+  <div class="row2"><div class="fld"><label for="e-start">Start date</label><input id="e-start" type="date"></div><div class="fld"><label for="e-end">End date</label><input id="e-end" type="date"></div></div>
+  <p class="help">The end date updates when you change the plan or the start date. You can also set it yourself.</p>
+  <div id="e-extra"></div>
+  <p class="msg" id="e-msg" role="status" aria-live="polite"></p>
+  <div class="acts"><button class="btn" type="button" id="e-save">Save changes</button><button class="btn ghost" type="button" id="e-cancel">Cancel</button></div>
+</dialog>
+
+<dialog id="delDlg" aria-labelledby="delTitle">
+  <h2 id="delTitle" style="font-size:22px;margin-bottom:10px">Delete member?</h2>
+  <p><strong id="delName"></strong> will be removed with their payments, notes and photo. This cannot be undone. Take a backup first if you are unsure.</p>
+  <div class="acts" style="margin-top:16px"><button class="btn danger" type="button" id="delOk">Delete</button><button class="btn ghost" type="button" id="delCancel">Cancel</button></div>
+</dialog>
+
 <dialog id="detDlg">
   <div class="detTop"><div id="detPhoto"></div><div><h3 id="detName" style="font-size:26px"></h3><label class="btn ghost sm" for="d-photo" style="margin-top:6px">Change photo</label></div></div>
   <input id="d-photo" type="file" accept="image/*" class="sr">
   <div id="detBody"></div>
-  <button class="btn ghost" type="button" id="detClose">Close</button>
+  <div class="acts"><button class="btn" type="button" id="detEdit">Edit membership</button><button class="btn ghost" type="button" id="detClose">Close</button></div>
 </dialog>
 
 <!--CFG--><script src="firebase-config.js"></script><!--/CFG-->
@@ -618,6 +680,9 @@ function renderStats(){
   var a=0,s=0,e=0;state.members.forEach(function(m){var k=status(m);if(k==='expired')e++;else{a++;if(k==='soon')s++}});
   $('#st-active').textContent=a;$('#st-soon').textContent=s;$('#st-exp').textContent=e;$('#st-all').textContent=state.members.length;
   $('#todayLine').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  var hr=new Date().getHours();$('#heroHi').textContent=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+  $('#heroName').textContent=(state.profile&&state.profile.name)||'Your gym';
+  var hl=$('#heroLogo'),lg=state.profile?cleanLogo(state.profile.logo):'';if(lg)hl.src=lg;hl.hidden=!lg;
 }
 function renderDash(){
   var soon=state.members.filter(function(m){var d=daysLeft(m);return d>=0&&d<=7}).sort(function(a,b){return daysLeft(a)-daysLeft(b)}).slice(0,5);
@@ -643,7 +708,7 @@ function renderMembers(){
   $('#cards').innerHTML=list.map(function(m){
     return '<article class="mc st-'+stc(m)+'"><div class="mc-band"><span>'+(m.sample?'Sample pass':esc(state.settings.gym||'Gym')+' pass')+'</span><span>#'+esc(String(m.id).slice(-4).toUpperCase())+'</span></div><div class="mc-body"><div class="mc-top">'+avHtml(m)+'<div class="grow"><div class="nm">'+esc(m.name)+'</div><div class="sub">'+esc(m.phone)+'</div></div>'+pillFor(m)+'</div>'
     +'<div class="mc-meta"><span>'+esc(planOf(m).name)+' · ₹'+(m.paid||0)+'</span><span class="sub">Ends '+fmt(m.expiry)+(sentFlag(m)?' · reminder sent':'')+'</span></div>'
-    +'<div class="acts">'+waBtn(m,'WhatsApp')+'<button class="btn ghost sm" type="button" data-det="'+m.id+'">Details</button><button class="btn ghost sm" type="button" data-renew="'+m.id+'">Renew</button><button class="btn ghost sm" type="button" data-del="'+m.id+'">Remove</button></div></div></article>';
+    +'<div class="acts">'+waBtn(m,'WhatsApp')+'<button class="btn ghost sm" type="button" data-det="'+m.id+'">Details</button><button class="btn ghost sm" type="button" data-renew="'+m.id+'">Renew</button><button class="btn ghost sm" type="button" data-edit="'+m.id+'">Edit</button><button class="btn ghost sm dng" type="button" data-del="'+m.id+'">Delete</button></div></div></article>';
   }).join('');
 }
 function renderReminders(){
@@ -926,14 +991,52 @@ document.addEventListener('click',function(e){
   if(t){filter=t.dataset.f;document.querySelectorAll('.tab').forEach(function(b){b.setAttribute('aria-pressed',b===t?'true':'false')});renderMembers();return}
   var r=e.target.closest('[data-renew]');
   if(r){openRenew(r.dataset.renew);return}
+  var ed=e.target.closest('[data-edit]');
+  if(ed){openEdit(ed.dataset.edit);return}
   var d=e.target.closest('[data-del]');
-  if(d){
-    if(d.dataset.armed){state.members=state.members.filter(function(x){return x.id!==d.dataset.del});save();renderAll()}
-    else{d.dataset.armed='1';d.textContent='Sure?';setTimeout(function(){if(d.isConnected){delete d.dataset.armed;d.textContent='Remove'}},3000)}
-  }
+  if(d){openDel(d.dataset.del)}
 });
 $('#q').addEventListener('input',renderMembers);
 
+
+/* edit and delete membership */
+var editId=null,delId=null;
+function memById(id){return state.members.filter(function(x){return x.id===id})[0]}
+function openDlg(id){try{$(id).showModal()}catch(e){$(id).setAttribute('open','')}}
+function closeDlg(id){try{$(id).close()}catch(e){$(id).removeAttribute('open')}}
+function openEdit(id){
+  var m=memById(id);if(!m)return;editId=id;
+  $('#e-name').value=m.name;$('#e-phone').value=m.phone;
+  var opts=state.plans.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'}).join('');
+  if(!state.plans.some(function(p){return p.id===m.plan}))opts='<option value="'+esc(m.plan)+'">'+esc(m.planName||'Previous plan')+'</option>'+opts;
+  $('#e-plan').innerHTML=opts;$('#e-plan').value=m.plan;$('#e-start').value=m.start;$('#e-end').value=m.expiry;
+  $('#e-extra').innerHTML=(m.extra||[]).map(function(x,i){return '<div class="fld"><label for="e-x'+i+'">'+esc(x.label)+'</label><input id="e-x'+i+'" data-ex="'+i+'" type="'+(DATE_RE.test(x.value)?'date':'text')+'" value="'+esc(x.value)+'" maxlength="200" autocomplete="off"></div>'}).join('');
+  $('#e-msg').textContent='';$('#e-msg').className='msg';openDlg('#editDlg');
+}
+function eRecalc(){var s=$('#e-start').value,p=state.plans.filter(function(x){return x.id===$('#e-plan').value})[0],m=memById(editId);if(DATE_RE.test(s))$('#e-end').value=expiryOf(s,p?p.months:(m?m.months:1))}
+$('#e-plan').addEventListener('change',eRecalc);$('#e-start').addEventListener('change',eRecalc);
+$('#e-cancel').addEventListener('click',function(){closeDlg('#editDlg')});
+$('#e-save').addEventListener('click',function(){
+  var m=memById(editId),msg=$('#e-msg');if(!m)return;
+  function err(t){msg.className='msg err';msg.textContent=t}
+  var name=$('#e-name').value.trim(),phone=$('#e-phone').value.trim(),st=$('#e-start').value,en=$('#e-end').value;
+  if(!name)return err('Enter the name.');
+  if(phone.replace(/\D/g,'').length<7)return err('Enter a valid phone number.');
+  if(!DATE_RE.test(st)||!DATE_RE.test(en))return err('Choose the start and end dates.');
+  if(en<st)return err('The end date must be after the start date.');
+  var p=state.plans.filter(function(x){return x.id===$('#e-plan').value})[0];
+  m.name=name.slice(0,60);m.phone=phone;
+  if(p){m.plan=p.id;m.planName=p.name;m.months=p.months}
+  if(m.expiry!==en)m.reminded={};
+  m.start=st;m.expiry=en;
+  document.querySelectorAll('#e-extra [data-ex]').forEach(function(i){var x=(m.extra||[])[+i.dataset.ex];if(x)x.value=i.value.trim().slice(0,200)});
+  logNote(m,'Membership edited. '+m.planName+', '+fmt(st)+' to '+fmt(en)+'.');
+  save();closeDlg('#editDlg');renderAll();toast('Membership updated.');
+});
+function openDel(id){var m=memById(id);if(!m)return;delId=id;$('#delName').textContent=m.name;openDlg('#delDlg')}
+$('#delCancel').addEventListener('click',function(){closeDlg('#delDlg')});
+$('#delOk').addEventListener('click',function(){state.members=state.members.filter(function(x){return x.id!==delId});save();closeDlg('#delDlg');renderAll();toast('Member deleted.')});
+$('#detEdit').addEventListener('click',function(){closeDlg('#detDlg');openEdit(detId)});
 
 /* renew */
 function renewStart(m){var t=today(),e=parse(m.expiry);e.setDate(e.getDate()+1);return iso(e>t?e:t)}
@@ -1136,6 +1239,8 @@ function renderReports(){
   state.members.forEach(function(m){(m.pays||[]).forEach(function(p){var k=p.d.slice(0,7);if(k in sums)sums[k]+=p.a})});
   var mx=Math.max.apply(null,keys.map(function(x){return sums[x[0]]}))||1,cur=sums[keys[5][0]];
   $('#revTotal').textContent='This month: ₹'+cur.toLocaleString('en-IN')+' collected. Based on recorded payments.';
+  var prv=sums[keys[4][0]],hd=$('#heroDelta');$('#heroMo').textContent='₹'+cur.toLocaleString('en-IN');
+  if(prv>0){var pc=Math.round((cur-prv)/prv*100);hd.className='hero-d '+(pc>=0?'up':'down');hd.textContent=(pc>=0?'▲ ':'▼ ')+Math.abs(pc)+'% vs last month'}else{hd.className='hero-d';hd.textContent='Based on recorded payments'}
   $('#revBars').innerHTML=keys.map(function(x){var v=sums[x[0]];return '<div class="rv"><b>'+(v?'₹'+(v>=1000?Math.round(v/100)/10+'k':v):'')+'</b><div class="rvb" style="height:'+Math.round(v/mx*100)*0.8+'%"></div><span>'+x[1]+'</span></div>'}).join('');
   var b=state.members.filter(function(m){var x=(m.extra||[]).filter(function(e){return /birth/i.test(e.label)&&DATE_RE.test(e.value)})[0];if(!x)return false;var p=x.value.split('-').map(Number),n=new Date(t.getFullYear(),p[1]-1,p[2]),df=Math.round((n-t)/864e5);m._bd=df;return df>=0&&df<=7}).sort(function(a,c){return a._bd-c._bd});
   $('#dashBday').innerHTML=b.length?b.map(function(m){return '<div class="li"><div class="grow"><div class="nm">'+esc(m.name)+'</div><div class="sub">'+whenText(m._bd)+'</div></div><a class="btn wa sm" target="_blank" rel="noopener" href="'+waLink(m,'Happy birthday {name}! Wishing you a great year ahead. - {gym}')+'">Wish</a></div>'}).join(''):'<p class="empty">No birthdays in the next 7 days. Turn on Date of birth in Add member.</p>';
@@ -1368,7 +1473,7 @@ window.addEventListener('hashchange',function(){route();window.scrollTo(0,0)});
 
 /* ================= gate screens ================= */
 function logoHtml(){return '<div class="logo"><svg class="db" viewBox="0 0 100 40" aria-hidden="true"><g fill="currentColor"><rect x="15" y="3" width="9" height="34" rx="3"/><rect x="76" y="3" width="9" height="34" rx="3"/><rect x="6" y="10" width="7" height="20" rx="2.5" opacity=".7"/><rect x="87" y="10" width="7" height="20" rx="2.5" opacity=".7"/><rect x="0" y="15" width="4" height="10" rx="2" opacity=".45"/><rect x="96" y="15" width="4" height="10" rx="2" opacity=".45"/><rect x="24" y="18" width="10" height="4"/><rect x="66" y="18" width="10" height="4"/></g><g fill="none" stroke="currentColor" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"><path d="M46 15C45 12.5 42.500 11.500 40 11.500C36.500 11.500 33.500 13 33.500 16C33.500 19 36.500 19.800 40 20.500C43.500 21.200 46.500 22 46.500 25C46.500 28 43.500 29.500 40 29.500C37 29.500 34 28.500 33 25.500"/><path d="M67 11.500H55.500V29.500M55.500 20.300H65"/></g></svg><span>Stryve Gym<small>Management</small></span></div>'}
-var APP_VERSION='1.4.2';
+var APP_VERSION='1.6.0';
 function verTxt(){return 'Version '+APP_VERSION}
 $('#appVer').textContent=verTxt();
 function gate(html){mode='';$('#gate').innerHTML='<div class="gate-card">'+logoHtml()+html+'<p class="ver">'+verTxt()+'</p></div>';$('#gate').hidden=false;$('.app').hidden=true}
