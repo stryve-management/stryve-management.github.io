@@ -204,6 +204,8 @@ dialog::backdrop{background:rgba(10,13,17,.62);backdrop-filter:blur(3px)}
 .pay .acts{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}
 .cropWrap{display:grid;place-items:center;margin:8px 0 14px}
 #cropCv{border-radius:10px;touch-action:none;cursor:grab;background:#e8eaee;max-width:100%}
+.tiles.sm{grid-template-columns:repeat(3,1fr)}.tiles.sm .n{font-size:32px}
+@media (max-width:760px){.tiles.sm{grid-template-columns:1fr 1fr}.tiles.sm .n{font-size:26px}}
 /* gym profile and logo */
 .brand-img{height:36px;max-width:150px;width:auto;object-fit:contain;flex:none}
 .logoBox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
@@ -248,9 +250,19 @@ dialog{max-height:90vh;overflow:auto}
     <a class="tile t-bad" href="#members"><div class="n" id="st-exp">0</div><div class="l">Expired</div></a>
     <a class="tile" href="#members"><div class="n" id="st-all">0</div><div class="l">Total members</div></a>
   </div>
+  <h2 style="font-size:18px;margin:28px 0 12px">Today and upcoming</h2>
+  <div class="tiles sm">
+    <div class="tile t-ok"><div class="n" id="td-rec">0</div><div class="l">Received today</div></div>
+    <div class="tile"><div class="n" id="td-join">0</div><div class="l">Joined today</div></div>
+    <div class="tile t-warn"><div class="n" id="td-due">0</div><div class="l">Renewals due today</div></div>
+    <div class="tile"><div class="n" id="td-wk">0</div><div class="l">Expected this week</div></div>
+    <div class="tile"><div class="n" id="td-mo">0</div><div class="l">Expected this month</div></div>
+    <div class="tile t-bad"><div class="n" id="td-lost">0</div><div class="l">Expired in last 30 days</div></div>
+  </div>
   <div class="two">
     <section class="card"><h2>Ending soon</h2><div id="dashSoon"></div><a class="more" href="#reminders">Open reminders</a></section>
     <section class="card"><h2>Newest members</h2><div id="dashNew"></div><a class="more" href="#members">See all members</a></section>
+    <section class="card"><h2>Win back</h2><p class="help">Members whose plan ended in the last 30 days.</p><div id="dashLost"></div></section>
     <section class="card"><h2>Birthdays this week</h2><div id="dashBday"></div></section>
   </div>
   <section class="card" style="margin-top:24px"><h2>Collections</h2><p class="help" id="revTotal"></p><div class="rvs" id="revBars"></div></section>
@@ -480,6 +492,12 @@ dialog{max-height:90vh;overflow:auto}
 </main>
 </div>
 
+<dialog id="proofDlg" aria-labelledby="proofTitle">
+  <h2 id="proofTitle" style="font-size:20px;margin-bottom:12px">Payment proof</h2>
+  <img id="proofImg" alt="Payment proof" style="max-width:100%;border-radius:10px;display:block">
+  <div class="acts" style="margin-top:14px"><button class="btn ghost sm" type="button" id="proofDel">Remove image</button><button class="btn sm" type="button" id="proofClose">Close</button></div>
+</dialog>
+
 <dialog id="waDlg" aria-labelledby="waTitle">
   <h2 id="waTitle" style="font-size:20px;margin-bottom:10px">Send invoice</h2>
   <p id="waTxt" role="status" aria-live="polite">Preparing the invoice…</p>
@@ -502,6 +520,8 @@ dialog{max-height:90vh;overflow:auto}
     <div class="fld"><label for="r-plan">Subscription</label><select id="r-plan"></select></div>
     <div class="fld"><label for="r-date">Renewal start date</label><input id="r-date" type="date"><span class="sub" id="r-dateHint"></span></div>
     <div class="fld"><label for="r-paid">Amount paid (₹)</label><input id="r-paid" type="number" min="0" step="1"></div>
+    <div class="fld"><label for="r-mode">Payment mode</label><select id="r-mode"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank</option></select></div>
+    <div class="fld"><label for="r-img">Payment proof (optional)</label><div class="photo"><div class="ph" id="r-imgPrev" style="border-radius:10px">+</div><div class="acts"><label class="btn ghost sm" for="r-img">Choose image</label><input class="sr" type="file" id="r-img" accept="image/*"><button class="btn ghost sm" type="button" id="r-imgClear" hidden>Remove</button></div></div></div>
     <div class="prev" id="renewPrev"></div>
     <div class="acts"><button class="btn" type="submit">Renew</button><button class="btn ghost" type="button" id="renewCancel">Cancel</button></div>
   </form>
@@ -647,7 +667,7 @@ function renderTplPrev(){
   var fake={name:'Arjun Reddy',phone:'9876543210',plan:'',planName:plan('').name,expiry:iso(new Date(today().getTime()+7*864e5))};
   $('#tplPrev').textContent='Preview: '+decodeURIComponent(waLink(fake).split('text=')[1]);
 }
-function renderAll(){renderReports();renderStats();renderDash();renderMembers();renderReminders();renderPlanList();renderAddPrev();renderTplPrev();renderBulkList();renderBulkRun();renderNav(curHash)}
+function renderAll(){renderReports();renderToday();renderStats();renderDash();renderMembers();renderReminders();renderPlanList();renderAddPrev();renderTplPrev();renderBulkList();renderBulkRun();renderNav(curHash)}
 function refreshPlans(){
   var a=$('#f-plan').value;renderPlans($('#f-plan'));renderPlans($('#r-plan'));
   if(a)$('#f-plan').value=a;if(!$('#f-plan').value)$('#f-plan').selectedIndex=0;
@@ -699,21 +719,53 @@ function fillDetails(m){
   $('#detPhoto').innerHTML=avHtml(m);
   var rows=[['Phone',m.phone],['Plan',planOf(m).name+' (₹'+(m.paid||0)+')'],['Started',fmt(m.start)],['Ends',fmt(m.expiry)]].concat((m.extra||[]).map(function(x){return [x.label,x.value]})).concat(bmiRow(m));
   var h='<dl class="dl">'+rows.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>'}).join('')+'</dl>';
-  loadPdf(function(){},function(){});
+  loadPdf(function(){},function(){});payImg='';
   var pays=m.pays||[],notes=m.notes||[];
-  h+='<h4 class="dh">Payments</h4>'+(pays.length?pays.map(function(p,i){return '<div class="li pay"><div class="grow"><div class="nm">₹'+p.a+'</div><div class="sub">'+fmt(p.d)+' · '+esc(p.mode)+'</div></div><div class="acts"><button class="btn ghost sm" type="button" data-inv="'+i+'">Invoice PDF</button><button class="btn wa sm" type="button" data-sendinv="'+i+'">Send on WhatsApp</button><button class="btn ghost sm" type="button" data-rcpt="'+i+'">Receipt</button></div></div>'}).reverse().join(''):'<p class="empty">No payments recorded.</p>');
-  h+='<div class="inl"><input id="pay-a" type="number" min="1" placeholder="Amount (₹)" aria-label="Amount"><select id="pay-mode" aria-label="Payment mode"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank</option></select><button class="btn sm" type="button" data-addpay="1">Record payment</button></div>';
+  h+='<h4 class="dh">Payments</h4><p class="help" style="margin:0">Payment images are kept for the latest 3 payments only.</p>'+(pays.length?pays.map(function(p,i){return '<div class="li pay"><div class="grow"><div class="nm">₹'+p.a+'</div><div class="sub">'+fmt(p.d)+' · '+esc(p.mode)+'</div></div><div class="acts">'+(p.img?'<button class="btn ghost sm" type="button" data-prf="'+i+'">View proof</button>':'')+'<button class="btn ghost sm" type="button" data-inv="'+i+'">Invoice PDF</button><button class="btn wa sm" type="button" data-sendinv="'+i+'">Send on WhatsApp</button><button class="btn ghost sm" type="button" data-rcpt="'+i+'">Receipt</button></div></div>'}).reverse().join(''):'<p class="empty">No payments recorded.</p>');
+  h+='<div class="inl"><input id="pay-a" type="number" min="1" placeholder="Amount (₹)" aria-label="Amount"><select id="pay-mode" aria-label="Payment mode"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank</option></select><label class="btn ghost sm" for="pay-img">Attach proof</label><input class="sr" type="file" id="pay-img" accept="image/*"><button class="btn sm" type="button" data-addpay="1">Record payment</button></div><p class="sub" id="pay-imgTxt" style="margin:6px 0 0"></p>';
   h+='<h4 class="dh">Pause membership</h4><p class="help">Adds the paused days to the end date.</p><div class="inl"><input id="fz-d" type="number" min="1" max="365" placeholder="Days" aria-label="Days to pause"><button class="btn ghost sm" type="button" data-freeze="1">Pause</button></div>';
   h+='<h4 class="dh">Notes</h4>'+(notes.length?notes.map(function(n){return '<div class="li"><div class="grow"><div class="sub">'+fmt(n.d)+'</div><div>'+esc(n.t)+'</div></div></div>'}).reverse().join(''):'<p class="empty">No notes yet.</p>');
   h+='<div class="inl"><input id="nt-t" maxlength="300" placeholder="Add a note" aria-label="Note"><button class="btn ghost sm" type="button" data-addnote="1">Add</button></div>';
   $('#detBody').innerHTML=h;
 }
 function curMem(){return state.members.filter(function(x){return x.id===detId})[0]}
-function logPay(m,a,mode,d){if(!Array.isArray(m.pays))m.pays=[];m.pays.push({d:d||iso(today()),a:a,mode:mode||'Cash'})}
+function logPay(m,a,mode,d,img){if(!Array.isArray(m.pays))m.pays=[];var o={d:d||iso(today()),a:a,mode:mode||'Cash'};if(img)o.img=img;m.pays.push(o);keepLatestImgs(m,true)}
+function keepLatestImgs(m,say){
+  m.pays.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0});
+  var cut=false;m.pays.forEach(function(p,i){if(i<m.pays.length-3&&p.img){delete p.img;cut=true}});
+  if(cut&&say)toast('Payment images are kept only for the latest 3 payments.');
+}
+var renewImg='',payImg='',proofIdx=-1;
+function shrinkImg(file,cb){
+  if(!file||file.type.indexOf('image/')!==0){cb(null);return}
+  var fr=new FileReader();
+  fr.onload=function(){var im=new Image();im.onload=function(){
+    var k=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+    var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    cb(c.toDataURL('image/jpeg',0.65))};im.onerror=function(){cb(null)};im.src=fr.result};
+  fr.onerror=function(){cb(null)};fr.readAsDataURL(file);
+}
+function addPayChecked(m,a,mode,d,img){
+  logPay(m,a,mode,d,img);
+  if(img&&JSON.stringify(m).length>900000){m.pays.forEach(function(p){if(p.img===img)delete p.img});toast('This member has too many payment images. Payment saved without the image.')}
+}
+function showRenewImg(){$('#r-imgPrev').innerHTML=renewImg?'<img alt="Payment proof" src="'+renewImg+'">':'+';$('#r-imgClear').hidden=!renewImg}
+$('#r-img').addEventListener('change',function(){var f=this.files&&this.files[0];this.value='';shrinkImg(f,function(d){if(!d){toast('Could not use that image.');return}renewImg=d;showRenewImg()})});
+$('#r-imgClear').addEventListener('click',function(){renewImg='';showRenewImg()});
+$('#detBody').addEventListener('change',function(e){
+  if(e.target.id!=='pay-img')return;var f=e.target.files&&e.target.files[0];
+  shrinkImg(f,function(d){if(!d){toast('Could not use that image.');return}payImg=d;var t=$('#pay-imgTxt');if(t)t.textContent='Proof attached.'});
+});
+function closeProof(){try{$('#proofDlg').close()}catch(e){$('#proofDlg').removeAttribute('open')}}
+$('#proofClose').addEventListener('click',closeProof);
+$('#proofDel').addEventListener('click',function(){var m=curMem();if(m&&m.pays[proofIdx]){delete m.pays[proofIdx].img;save();closeProof();fillDetails(m)}});
+
 function logNote(m,t){if(!Array.isArray(m.notes))m.notes=[];m.notes.push({d:iso(today()),t:String(t).slice(0,300)})}
 $('#detBody').addEventListener('click',function(e){
   var m=curMem();if(!m)return;var b=e.target.closest('button');if(!b)return;
-  if(b.dataset.addpay){var a=Number($('#pay-a').value);if(!(a>0)){$('#pay-a').focus();return}logPay(m,a,$('#pay-mode').value);save();fillDetails(m);renderAll();return}
+  if(b.dataset.addpay){var a=Number($('#pay-a').value);if(!(a>0)){$('#pay-a').focus();return}addPayChecked(m,a,$('#pay-mode').value,null,payImg);payImg='';save();fillDetails(m);renderAll();return}
+  if(b.dataset.prf!==undefined){var pp=m.pays[+b.dataset.prf];if(pp&&pp.img){proofIdx=+b.dataset.prf;$('#proofImg').src=pp.img;try{$('#proofDlg').showModal()}catch(e){$('#proofDlg').setAttribute('open','')}}return}
   if(b.dataset.inv!==undefined){invoice(m,+b.dataset.inv);return}
   if(b.dataset.sendinv!==undefined){sendInvoice(m,+b.dataset.sendinv);return}
   if(b.dataset.rcpt!==undefined){var p=m.pays[+b.dataset.rcpt];if(!p)return;window.open(waLink(m,'Receipt from {gym}: Rs '+p.a+' received on '+fmt(p.d)+' by '+p.mode+' for {plan}. Valid till {date}. Thank you, {name}!'),'_blank','noopener');return}
@@ -893,7 +945,7 @@ function renewPrev(){
 function openRenew(id){
   var m=state.members.filter(function(x){return x.id===id})[0];if(!m)return;renewId=id;
   $('#renewWho').textContent=m.name+', current plan ends '+fmt(m.expiry)+'.';
-  $('#r-plan').value=m.plan;if(!$('#r-plan').value)$('#r-plan').selectedIndex=0;$('#r-paid').value=plan($('#r-plan').value).price;$('#r-date').value=renewStart(m);renewPrev();
+  $('#r-plan').value=m.plan;if(!$('#r-plan').value)$('#r-plan').selectedIndex=0;$('#r-paid').value=plan($('#r-plan').value).price;$('#r-date').value=renewStart(m);$('#r-mode').value='Cash';renewImg='';showRenewImg();renewPrev();
   try{$('#renewDlg').showModal()}catch(e){$('#renewDlg').setAttribute('open','')}
 }
 $('#r-date').addEventListener('input',renewPrev);
@@ -903,7 +955,7 @@ $('#renewForm').addEventListener('submit',function(e){
   e.preventDefault();
   var m=state.members.filter(function(x){return x.id===renewId})[0];if(!m)return;
   var p=plan($('#r-plan').value),s=renewDate(m);
-  m.plan=p.id;m.planName=p.name;m.months=p.months;m.start=s;m.expiry=expiryOf(s,p.months);m.paid=Number($('#r-paid').value)||0;m.reminded={};if(m.paid>0)logPay(m,m.paid,'Cash',s<iso(today())?s:iso(today()));
+  m.plan=p.id;m.planName=p.name;m.months=p.months;m.start=s;m.expiry=expiryOf(s,p.months);m.paid=Number($('#r-paid').value)||0;m.reminded={};if(m.paid>0)addPayChecked(m,m.paid,$('#r-mode').value,s<iso(today())?s:iso(today()),renewImg);
   save();$('#renewDlg').close();renderAll();
 });
 
@@ -1061,6 +1113,23 @@ function exportMembersPdf(){
 $('#pdfBtn').addEventListener('click',exportMembersPdf);
 
 /* reports, birthdays, export */
+function renderToday(){
+  var t=iso(today()),mk=t.slice(0,7),rec=0,join=0,due=0,wk=0,mo=0,lost=[];
+  state.members.forEach(function(m){
+    (m.pays||[]).forEach(function(p){if(p.d===t)rec+=p.a});
+    if(m.start===t)join++;
+    var d=daysLeft(m),pr=Number(planOf(m).price)||0;
+    if(d===0)due++;
+    if(d>=0&&d<=7)wk+=pr;
+    if(d>=0&&m.expiry.slice(0,7)===mk)mo+=pr;
+    if(d<0&&d>=-30)lost.push({m:m,d:-d});
+  });
+  var money=function(v){return '₹'+v.toLocaleString('en-IN')};
+  $('#td-rec').textContent=money(rec);$('#td-join').textContent=join;$('#td-due').textContent=due;
+  $('#td-wk').textContent=money(wk);$('#td-mo').textContent=money(mo);$('#td-lost').textContent=lost.length;
+  lost.sort(function(a,b){return a.d-b.d});
+  $('#dashLost').innerHTML=lost.length?lost.slice(0,6).map(function(x){var m=x.m;return '<div class="li"><div class="grow"><div class="nm">'+esc(m.name)+'</div><div class="sub">Expired '+(x.d===1?'yesterday':x.d+' days ago')+' · '+esc(planOf(m).name)+'</div></div><a class="btn wa sm" target="_blank" rel="noopener" href="'+waLink(m,'Hi {name}, your {plan} at {gym} ended {when}. We miss you! Renew today and get back on track.')+'">Message</a></div>'}).join('')+(lost.length>6?'<p class="sub" style="margin:10px 0 0">+ '+(lost.length-6)+' more. See the Expired tab in Members.</p>':''):'<p class="empty">No one expired in the last 30 days.</p>';
+}
 function renderReports(){
   var t=today(),keys=[],sums={},mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   for(var i=5;i>=0;i--){var d=new Date(t.getFullYear(),t.getMonth()-i,1),k=d.getFullYear()+'-'+pad(d.getMonth()+1);keys.push([k,mon[d.getMonth()]]);sums[k]=0}
@@ -1147,7 +1216,7 @@ function cleanMember(m){
   if(m.reminded&&typeof m.reminded==='object')Object.keys(m.reminded).slice(0,60).forEach(function(k){if(DATE_RE.test(k)&&DATE_RE.test(m.reminded[k]))r.reminded[k]=m.reminded[k]});
   if(Array.isArray(m.extra))m.extra.slice(0,40).forEach(function(x){if(x&&x.label)r.extra.push({label:str(x.label,80),value:str(x.value,200)})});
   if(typeof m.photo==='string'&&m.photo.indexOf('data:image/')===0&&m.photo.length<200000)r.photo=m.photo;
-  r.pays=[];if(Array.isArray(m.pays))m.pays.slice(0,300).forEach(function(p){if(p&&DATE_RE.test(p.d)&&Number(p.a)>=0)r.pays.push({d:p.d,a:Number(p.a),mode:str(p.mode,20)})});
+  r.pays=[];if(Array.isArray(m.pays))m.pays.slice(0,300).forEach(function(p){if(p&&DATE_RE.test(p.d)&&Number(p.a)>=0){var o={d:p.d,a:Number(p.a),mode:str(p.mode,20)};if(typeof p.img==='string'&&p.img.indexOf('data:image/')===0&&p.img.length<200000)o.img=p.img;r.pays.push(o)}});keepLatestImgs(r,false);
   r.notes=[];if(Array.isArray(m.notes))m.notes.slice(0,200).forEach(function(n){if(n&&DATE_RE.test(n.d)&&n.t)r.notes.push({d:n.d,t:str(n.t,300)})});
   if(m.sample)r.sample=true;
   return r;
@@ -1299,7 +1368,7 @@ window.addEventListener('hashchange',function(){route();window.scrollTo(0,0)});
 
 /* ================= gate screens ================= */
 function logoHtml(){return '<div class="logo"><svg class="db" viewBox="0 0 100 40" aria-hidden="true"><g fill="currentColor"><rect x="15" y="3" width="9" height="34" rx="3"/><rect x="76" y="3" width="9" height="34" rx="3"/><rect x="6" y="10" width="7" height="20" rx="2.5" opacity=".7"/><rect x="87" y="10" width="7" height="20" rx="2.5" opacity=".7"/><rect x="0" y="15" width="4" height="10" rx="2" opacity=".45"/><rect x="96" y="15" width="4" height="10" rx="2" opacity=".45"/><rect x="24" y="18" width="10" height="4"/><rect x="66" y="18" width="10" height="4"/></g><g fill="none" stroke="currentColor" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"><path d="M46 15C45 12.5 42.500 11.500 40 11.500C36.500 11.500 33.500 13 33.500 16C33.500 19 36.500 19.800 40 20.500C43.500 21.200 46.500 22 46.500 25C46.500 28 43.500 29.500 40 29.500C37 29.500 34 28.500 33 25.500"/><path d="M67 11.500H55.500V29.500M55.500 20.300H65"/></g></svg><span>Stryve Gym<small>Management</small></span></div>'}
-var APP_VERSION='1.2.1';
+var APP_VERSION='1.4.2';
 function verTxt(){return 'Version '+APP_VERSION}
 $('#appVer').textContent=verTxt();
 function gate(html){mode='';$('#gate').innerHTML='<div class="gate-card">'+logoHtml()+html+'<p class="ver">'+verTxt()+'</p></div>';$('#gate').hidden=false;$('.app').hidden=true}
@@ -1379,7 +1448,7 @@ function applyGym(g){
   renderProfile();
 }
 function applyMembers(list){
-  list.forEach(function(m){if(!m.reminded)m.reminded={};if(!Array.isArray(m.extra))m.extra=[];if(typeof m.photo!=='string')m.photo='';if(!Array.isArray(m.pays))m.pays=(m.paid>0&&m.start)?[{d:m.start,a:m.paid,mode:'Cash'}]:[];if(!Array.isArray(m.notes))m.notes=[]});
+  list.forEach(function(m){if(!m.reminded)m.reminded={};if(!Array.isArray(m.extra))m.extra=[];if(typeof m.photo!=='string')m.photo='';if(!Array.isArray(m.pays))m.pays=(m.paid>0&&m.start)?[{d:m.start,a:m.paid,mode:'Cash'}]:[];keepLatestImgs(m,false);if(!Array.isArray(m.notes))m.notes=[]});
   state.members=list;lastMem={};list.forEach(function(m){lastMem[m.id]=JSON.stringify(m)});
 }
 function startOwner(){
