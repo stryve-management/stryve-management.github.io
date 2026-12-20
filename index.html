@@ -239,6 +239,12 @@ dialog::backdrop{background:rgba(10,13,17,.62);backdrop-filter:blur(3px)}
 .rvb{background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 40%,transparent));opacity:.55;transition:opacity .15s}
 .rv:last-child .rvb,.rv:hover .rvb{opacity:1}
 .card h2{display:flex;align-items:center;gap:8px}
+.mc{cursor:pointer}
+.mc-top{cursor:pointer}
+.mc:not(.open) .acts{display:none}
+.chev{width:18px;height:18px;flex:none;color:var(--mute);transition:transform .2s}
+.mc.open .chev{transform:rotate(180deg)}
+.mc:hover{border-color:var(--mute)}
 /* gym profile and logo */
 .brand-img{height:36px;max-width:150px;width:auto;object-fit:contain;flex:none}
 .logoBox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
@@ -691,6 +697,7 @@ function renderDash(){
   $('#dashNew').innerHTML=nw.length?nw.map(function(m){return '<div class="li"><div class="grow"><div class="nm">'+esc(m.name)+'</div><div class="sub">Joined '+fmt(m.start)+' on '+esc(planOf(m).name)+'</div></div></div>'}).join(''):'<p class="empty">No members yet. Add your first one.</p>';
 }
 var curList=[];
+var openCards={};
 function renderMembers(){
   var q=$('#q').value.trim().toLowerCase(),sel=$('#planF'),pv=sel.value;
   var ph='<option value="">All plans</option>'+state.plans.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'}).join('');
@@ -703,10 +710,10 @@ function renderMembers(){
     if(pf&&m.plan!==pf)return false;
     return !q||m.name.toLowerCase().indexOf(q)>-1||String(m.phone).indexOf(q)>-1;
   }).sort(function(a,b){return parse(a.expiry)-parse(b.expiry)});curList=list;
-  $('#memCount').textContent=state.members.length+(state.members.length===1?' member':' members')+' in total';
+  $('#memCount').textContent=state.members.length+(state.members.length===1?' member':' members')+' in total. Tap a member to show actions.';
   $('#noRows').hidden=list.length>0;
   $('#cards').innerHTML=list.map(function(m){
-    return '<article class="mc st-'+stc(m)+'"><div class="mc-band"><span>'+(m.sample?'Sample pass':esc(state.settings.gym||'Gym')+' pass')+'</span><span>#'+esc(String(m.id).slice(-4).toUpperCase())+'</span></div><div class="mc-body"><div class="mc-top">'+avHtml(m)+'<div class="grow"><div class="nm">'+esc(m.name)+'</div><div class="sub">'+esc(m.phone)+'</div></div>'+pillFor(m)+'</div>'
+    return '<article class="mc st-'+stc(m)+(openCards[m.id]?' open':'')+'" data-id="'+m.id+'"><div class="mc-band"><span>'+(m.sample?'Sample pass':esc(state.settings.gym||'Gym')+' pass')+'</span><span>#'+esc(String(m.id).slice(-4).toUpperCase())+'</span></div><div class="mc-body"><div class="mc-top" role="button" tabindex="0" aria-expanded="'+(openCards[m.id]?'true':'false')+'">'+avHtml(m)+'<div class="grow"><div class="nm">'+esc(m.name)+'</div><div class="sub">'+esc(m.phone)+'</div></div>'+pillFor(m)+'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>'
     +'<div class="mc-meta"><span>'+esc(planOf(m).name)+' · ₹'+(m.paid||0)+'</span><span class="sub">Ends '+fmt(m.expiry)+(sentFlag(m)?' · reminder sent':'')+'</span></div>'
     +'<div class="acts">'+waBtn(m,'WhatsApp')+'<button class="btn ghost sm" type="button" data-det="'+m.id+'">Details</button><button class="btn ghost sm" type="button" data-renew="'+m.id+'">Renew</button><button class="btn ghost sm" type="button" data-edit="'+m.id+'">Edit</button><button class="btn ghost sm dng" type="button" data-del="'+m.id+'">Delete</button></div></div></article>';
   }).join('');
@@ -1245,6 +1252,9 @@ function renderReports(){
   var b=state.members.filter(function(m){var x=(m.extra||[]).filter(function(e){return /birth/i.test(e.label)&&DATE_RE.test(e.value)})[0];if(!x)return false;var p=x.value.split('-').map(Number),n=new Date(t.getFullYear(),p[1]-1,p[2]),df=Math.round((n-t)/864e5);m._bd=df;return df>=0&&df<=7}).sort(function(a,c){return a._bd-c._bd});
   $('#dashBday').innerHTML=b.length?b.map(function(m){return '<div class="li"><div class="grow"><div class="nm">'+esc(m.name)+'</div><div class="sub">'+whenText(m._bd)+'</div></div><a class="btn wa sm" target="_blank" rel="noopener" href="'+waLink(m,'Happy birthday {name}! Wishing you a great year ahead. - {gym}')+'">Wish</a></div>'}).join(''):'<p class="empty">No birthdays in the next 7 days. Turn on Date of birth in Add member.</p>';
 }
+function toggleCard(c){var o=c.classList.toggle('open');c.querySelector('.mc-top').setAttribute('aria-expanded',o?'true':'false');if(o)openCards[c.dataset.id]=1;else delete openCards[c.dataset.id]}
+$('#cards').addEventListener('click',function(e){if(e.target.closest('button,a'))return;var c=e.target.closest('.mc');if(c&&c.dataset.id)toggleCard(c)});
+$('#cards').addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('mc-top')){e.preventDefault();toggleCard(e.target.closest('.mc'))}});
 $('#planF').addEventListener('change',renderMembers);
 $('#csvBtn').addEventListener('click',function(){
   var c=function(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
@@ -1473,7 +1483,7 @@ window.addEventListener('hashchange',function(){route();window.scrollTo(0,0)});
 
 /* ================= gate screens ================= */
 function logoHtml(){return '<div class="logo"><svg class="db" viewBox="0 0 100 40" aria-hidden="true"><g fill="currentColor"><rect x="15" y="3" width="9" height="34" rx="3"/><rect x="76" y="3" width="9" height="34" rx="3"/><rect x="6" y="10" width="7" height="20" rx="2.5" opacity=".7"/><rect x="87" y="10" width="7" height="20" rx="2.5" opacity=".7"/><rect x="0" y="15" width="4" height="10" rx="2" opacity=".45"/><rect x="96" y="15" width="4" height="10" rx="2" opacity=".45"/><rect x="24" y="18" width="10" height="4"/><rect x="66" y="18" width="10" height="4"/></g><g fill="none" stroke="currentColor" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"><path d="M46 15C45 12.5 42.500 11.500 40 11.500C36.500 11.500 33.500 13 33.500 16C33.500 19 36.500 19.800 40 20.500C43.500 21.200 46.500 22 46.500 25C46.500 28 43.500 29.500 40 29.500C37 29.500 34 28.500 33 25.500"/><path d="M67 11.500H55.500V29.500M55.500 20.300H65"/></g></svg><span>Stryve Gym<small>Management</small></span></div>'}
-var APP_VERSION='1.6.0';
+var APP_VERSION='1.6.1';
 function verTxt(){return 'Version '+APP_VERSION}
 $('#appVer').textContent=verTxt();
 function gate(html){mode='';$('#gate').innerHTML='<div class="gate-card">'+logoHtml()+html+'<p class="ver">'+verTxt()+'</p></div>';$('#gate').hidden=false;$('.app').hidden=true}
